@@ -20,6 +20,10 @@ release notes if you'd like.
   the app. It accepts connections from this Mac only, and every request must carry a random key
   stored in `~/Library/Application Support/CueVideo/control-token`, readable only by the signed-in
   user.
+- **Optional network control (off by default).** When switched on in Setup, port `9912` accepts
+  connections from other computers so a switcher or button box can steer the virtual cameras. It
+  can't change the setup, and every request must carry its own random key. The traffic isn't
+  encrypted, so use it only on a closed production network.
 - **Outbound only to your gear.** The app connects out to the ATEM switcher, the PTZ cameras
   (Canon HTTP, VISCA over IP) and NDI sources on the local network. It never accepts connections
   from them.
@@ -34,7 +38,7 @@ Every pull request into `main` must pass these checks before it can merge:
 | Check | What it does |
 | --- | --- |
 | **Code** | Builds the app and runs the tests on macOS. |
-| **Security** | Scans the PR's commits for passwords and keys (gitleaks); fails if anything new listens on the network outside the reviewed control server, or if that server stops binding to 127.0.0.1; fails if a package from outside Churchfront is added. |
+| **Security** | Scans the PR's commits for passwords and keys (gitleaks); fails if anything new listens on the network outside the reviewed control server and network control, or if that server stops binding to 127.0.0.1; fails if a package from outside Churchfront is added. |
 | **Security section** | The PR description's Security checklist is filled in, every line ticked or marked n/a with a reason. |
 
 Some of this code is written with AI assistance. AI-written code gets the same checks and a

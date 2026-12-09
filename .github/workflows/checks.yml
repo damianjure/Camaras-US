@@ -44,21 +44,23 @@ jobs:
           echo "5bc41815076e6ed6ef8fbecc9d9b75bcae31f39029ceb55da08086315316e3ba  gl.tgz" | sha256sum -c -
           tar xzf gl.tgz gitleaks
           ./gitleaks git --log-opts="${BASE}..${HEAD}" --redact --no-banner --exit-code 1
-      - name: Network listeners stay on this Mac
-        # The app may only accept connections on 127.0.0.1. A new listener, or one bound to
-        # every network interface, has to be looked at by a person before it ships.
+      - name: Only reviewed network listeners
+        # The control server accepts connections on 127.0.0.1 only. NetworkControl.swift is the
+        # one reviewed exception (off by default, its own key). Any other listener has to be
+        # looked at by a person before it ships.
         run: |
           set -euo pipefail
           hits=$(grep -rnE 'NWListener\(|bind\(|listen\(|0\.0\.0\.0|INADDR_ANY' Sources || true)
           allowed='Sources/CueVideo/ControlServer.swift'
-          bad=$(printf '%s\n' "$hits" | grep -v "^$allowed:" | grep -v '^$' || true)
+          network='Sources/CueVideo/NetworkControl.swift'
+          bad=$(printf '%s\n' "$hits" | grep -vE "^($allowed|$network):" | grep -v '^$' || true)
           if [ -n "$bad" ]; then
             echo "::error::New network listener found. Bind it to 127.0.0.1, require a key, and add the file to this check's allow list in the same PR (see SECURITY.md)."
             printf '%s\n' "$bad"; exit 1
           fi
           grep -q 'requiredLocalEndpoint = NWEndpoint.hostPort(host: "127.0.0.1"' "$allowed" \
             || { echo "::error::ControlServer no longer binds to 127.0.0.1 only."; exit 1; }
-          echo "Only the control server listens, on 127.0.0.1."
+          echo "Only the control server (127.0.0.1) and the opt-in network control listen."
       - name: Dependencies come from Churchfront
         # Package.resolved is the full list of outside code built into the app.
         run: |
