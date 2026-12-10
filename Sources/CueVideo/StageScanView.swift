@@ -16,7 +16,7 @@ struct StageScanWindow: View {
     var body: some View {
         Page {
             PageHeader(title: "Stage scan", purpose: tr("With everyone in place, find each person, name them, and save a shot of them on every camera.", es: "Con todos en su lugar, encontrá a cada persona, nombrala y guardá una toma suya en cada cámara."),
-                       help: tr("Each camera that isn't on Live goes to a wide shot, finds the people in it, and comes back. Label each person, and Churchfront Video saves a shot of them on every camera that saw them and can follow them by name for the rest of the day.\n\nThe wide shot is a camera's shot named Stage or Wide if it has one. Otherwise it's where the camera points now, zoomed all the way out. A tighter Stage shot makes people bigger in the picture and easier to find.\n\nThe shots are for where people stood during the scan, so run it at rehearsal or soundcheck.", es: "Cada cámara que no está en Live va a un plano general, encuentra a las personas y vuelve. Etiquetá a cada persona y Churchfront Video guarda una toma suya en cada cámara que la vio, y puede seguirla por nombre el resto del día.\n\nEl plano general es la toma de la cámara llamada Stage o Wide, si la tiene. Si no, es hacia donde apunta la cámara ahora, con el zoom todo abierto. Una toma Stage más cerrada hace más grandes a las personas y más fáciles de encontrar.\n\nLas tomas valen para donde estaba cada persona durante el escaneo, así que hacelo en el ensayo o la prueba de sonido."))
+                       help: tr("Each camera that isn't on Live goes to a wide shot, finds the people in it, and comes back. Label each person, and Cámaras US saves a shot of them on every camera that saw them and can follow them by name for the rest of the day.\n\nThe wide shot is a camera's shot named Stage or Wide if it has one. Otherwise it's where the camera points now, zoomed all the way out. A tighter Stage shot makes people bigger in the picture and easier to find.\n\nThe shots are for where people stood during the scan, so run it at rehearsal or soundcheck.", es: "Cada cámara que no está en Live va a un plano general, encuentra a las personas y vuelve. Etiquetá a cada persona y Cámaras US guarda una toma suya en cada cámara que la vio, y puede seguirla por nombre el resto del día.\n\nEl plano general es la toma de la cámara llamada Stage o Wide, si la tiene. Si no, es hacia donde apunta la cámara ahora, con el zoom todo abierto. Una toma Stage más cerrada hace más grandes a las personas y más fáciles de encontrar.\n\nLas tomas valen para donde estaba cada persona durante el escaneo, así que hacelo en el ensayo o la prueba de sonido."))
             HStack(alignment: .top, spacing: T.s4) {
                 step(1, "Cameras") {
                     if cameras.isEmpty {
@@ -67,7 +67,7 @@ struct StageScanWindow: View {
                                                : "The last scan found no one. Check the notes above, then scan again.")
                         .font(.sans(13)).foregroundStyle(T.inkMuted)
                 } else {
-                    Text(tr("Type a name or a role under each person. The letter is Churchfront Video's guess at the same person on another camera: naming one fills in the others with that letter. Fix any it got wrong, and leave a person blank to skip them.", es: "Escribí un nombre o un rol debajo de cada persona. La letra es la suposición de Churchfront Video de que es la misma persona en otra cámara: al nombrar una se completan las otras con esa letra. Corregí las que se equivocó, y dejá vacía a una persona para saltearla."))
+                    Text(tr("Type a name or a role under each person. The letter is Cámaras US's guess at the same person on another camera: naming one fills in the others with that letter. Fix any it got wrong, and leave a person blank to skip them.", es: "Escribí un nombre o un rol debajo de cada persona. La letra es la suposición de Cámaras US de que es la misma persona en otra cámara: al nombrar una se completan las otras con esa letra. Corregí las que se equivocó, y dejá vacía a una persona para saltearla."))
                         .font(.sans(12)).foregroundStyle(T.inkMuted).fixedSize(horizontal: false, vertical: true)
                     ForEach(cameras.filter { c in scan.people.contains { $0.camera == c.id } }) { c in
                         VStack(alignment: .leading, spacing: T.s2) {
@@ -90,7 +90,7 @@ struct StageScanWindow: View {
             if !cast.names.isEmpty {
                 Card(title: "Can follow by name") {
                     Text(cast.names.joined(separator: ", ")).font(.sans(13, .semibold))
-                    Text(tr("On Operate, under Track, choose Follow by name. This lasts until Churchfront Video quits or the next scan is saved.", es: "En Operate, bajo Track, elegí Follow by name. Dura hasta que Churchfront Video se cierre o se guarde el próximo escaneo."))
+                    Text(tr("On Operate, under Track, choose Follow by name. This lasts until Cámaras US quits or the next scan is saved.", es: "En Operate, bajo Track, elegí Follow by name. Dura hasta que Cámaras US se cierre o se guarde el próximo escaneo."))
                         .font(.sans(12)).foregroundStyle(T.inkSubtle)
                 }
             }

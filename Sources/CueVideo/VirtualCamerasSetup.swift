@@ -477,8 +477,8 @@ private struct LaunchAtLoginCard: View {
         switch state {
         case .on: return tr("On: starts at login and after a crash", es: "Encendido: arranca al iniciar sesión y tras un error")
         case .off: return tr("Off", es: "Apagado")
-        case .needsApproval: return tr("Allow Churchfront Video in System Settings > Login Items to finish", es: "Permití Churchfront Video en Ajustes del Sistema > Ítems de inicio para terminar")
-        case .unavailable: return tr("Only in the built app (Churchfront Video.app)", es: "Solo en la app compilada (Churchfront Video.app)")
+        case .needsApproval: return tr("Allow Cámaras US in System Settings > Login Items to finish", es: "Permití Cámaras US en Ajustes del Sistema > Ítems de inicio para terminar")
+        case .unavailable: return tr("Only in the built app (Cámaras US.app)", es: "Solo en la app compilada (Cámaras US.app)")
         }
     }
 

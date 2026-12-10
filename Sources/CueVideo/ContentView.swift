@@ -57,7 +57,7 @@ struct TopBar: View {
     var body: some View {
         HStack(spacing: T.s3) {
             Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 26, height: 26).padding(.leading, 68)
-                .help("Churchfront Video")
+                .help("Cámaras US")
             PageTabs()
             LinkPill()
             let down = ptz.cameras.filter { !$0.host.isEmpty && !ptz.online.contains($0.id) }
@@ -66,7 +66,7 @@ struct TopBar: View {
                 + (waiting.isEmpty ? [] : ["\(waiting.map(\.name).joined(separator: ", ")) waiting for control"])
             if !problem.isEmpty {
                 Text(problem.joined(separator: " · ")).font(.sans(12, .semibold)).foregroundStyle(T.warning).lineLimit(1)
-                    .help(tr("Canon cameras take commands from one controller at a time. A logged-in session, like the camera's own web page, outranks Churchfront Video.", es: "Las cámaras Canon aceptan comandos de un solo controlador a la vez. Una sesión abierta, como la página web de la propia cámara, tiene prioridad sobre Churchfront Video."))
+                    .help(tr("Canon cameras take commands from one controller at a time. A logged-in session, like the camera's own web page, outranks Cámaras US.", es: "Las cámaras Canon aceptan comandos de un solo controlador a la vez. Una sesión abierta, como la página web de la propia cámara, tiene prioridad sobre Cámaras US."))
             }
             if atem.state.ftbBlack[booth.me] ?? false {
                 Text("Faded to black").font(.sans(12, .bold)).foregroundStyle(T.warning).lineLimit(1)
@@ -224,7 +224,7 @@ struct ConfigBanner: View {
     @EnvironmentObject var store: ConfigStore
     var body: some View {
         if store.fileError != nil {
-            Text(tr("The setup file has a mistake in it, so Churchfront Video is using the last good setup. Details are in Setup (⌘,).", es: "El archivo de configuración tiene un error, así que Churchfront Video usa la última configuración buena. El detalle está en Setup (⌘,)."))
+            Text(tr("The setup file has a mistake in it, so Cámaras US is using the last good setup. Details are in Setup (⌘,).", es: "El archivo de configuración tiene un error, así que Cámaras US usa la última configuración buena. El detalle está en Setup (⌘,)."))
                 .font(.sans(13, .semibold)).foregroundStyle(T.onAction)
                 .padding(.horizontal, T.s4).padding(.vertical, T.s2)
                 .background(Capsule().fill(T.warning)).padding(.top, T.s3)
@@ -287,7 +287,7 @@ struct ConnectView: View {
             }
             .buttonStyle(.plain)
             if open {
-                Text(tr("Churchfront Video talks to the switcher directly over your network. No Blackmagic software needed. Find the switcher's IP address in ATEM Setup under Network.", es: "Churchfront Video habla con el switcher directamente por tu red. No hace falta software de Blackmagic. La dirección IP del switcher está en ATEM Setup, en Network."))
+                Text(tr("Cámaras US talks to the switcher directly over your network. No Blackmagic software needed. Find the switcher's IP address in ATEM Setup under Network.", es: "Cámaras US habla con el switcher directamente por tu red. No hace falta software de Blackmagic. La dirección IP del switcher está en ATEM Setup, en Network."))
                     .font(.sans(12)).foregroundStyle(T.inkMuted)
                 HStack {
                     TextField("Such as 192.168.1.240", text: $host)

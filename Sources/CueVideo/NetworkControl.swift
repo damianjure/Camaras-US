@@ -115,7 +115,7 @@ final class NetworkControl {
             l.start(queue: queue)
             listener = l
         } catch {
-            print("Churchfront Video network control didn't start: \(error)")
+            print("Cámaras US network control didn't start: \(error)")
         }
     }
 

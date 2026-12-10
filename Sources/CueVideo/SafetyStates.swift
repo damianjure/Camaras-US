@@ -26,7 +26,7 @@ enum StageScanEligibility {
                           es: "el switcher no ha informado si está en Live")
             case .live: return tr("it's on Live", es: "está en Live")
             case .autoTracking: return tr("it's auto tracking", es: "está en seguimiento automático")
-            case .noControl: return tr("Churchfront Video doesn't have control of it", es: "Churchfront Video no tiene el control de la cámara")
+            case .noControl: return tr("Cámaras US doesn't have control of it", es: "Cámaras US no tiene el control de la cámara")
             }
         }
     }

@@ -50,7 +50,7 @@ enum SetupPage: String, CaseIterable, Identifiable {
         case .cameras: return tr("The PTZ cameras, the switcher input each one feeds, and their saved shots.", es: "Las cámaras PTZ, la entrada del switcher que alimenta cada una y sus tomas guardadas.")
         case .virtual: return tr("Fixed USB cameras that follow a person by cropping their picture, sent out over NDI.", es: "Cámaras USB fijas que siguen a una persona recortando su imagen, enviadas por NDI.")
         case .tracking: return tr("How auto tracking follows a person.", es: "Cómo el seguimiento automático sigue a una persona.")
-        case .assistant: return tr("Let Claude set up and run Churchfront Video for you, in plain words.", es: "Dejá que Claude configure y maneje Churchfront Video por vos, con palabras simples.")
+        case .assistant: return tr("Let Claude set up and run Cámaras US for you, in plain words.", es: "Dejá que Claude configure y maneje Cámaras US por vos, con palabras simples.")
         case .file: return tr("Everything in Setup is saved in one file that people and Claude can edit.", es: "Todo lo de Setup se guarda en un solo archivo que pueden editar las personas y Claude.")
         }
     }
@@ -60,10 +60,10 @@ enum SetupPage: String, CaseIterable, Identifiable {
         case .sources: return tr("Keys 1 to 9 and 0 pick the tiles in this order. Leave the name blank to use the camera's name or the switcher's. Until any are added, the row shows every camera. For graphics or lyrics, choose the NDI source showing the same picture (in Churchfront Screens, add an NDI output to that screen) so the tile and the Next and Live monitors show it.", es: "Las teclas 1 a 9 y 0 eligen los cuadros en este orden. Dejá el nombre vacío para usar el de la cámara o el del switcher. Mientras no agregues ninguno, la fila muestra todas las cámaras. Para gráficos o letras, elegí la fuente NDI que muestra la misma imagen (en Churchfront Screens, agregá una salida NDI a esa pantalla) para que el cuadro y los monitores Next y Live la muestren.")
         case .keys: return tr("Upstream keys cut on and off; DSKs fade at their own rate. Choose an NDI preview with alpha (in Churchfront Screens, send the lower thirds screen to NDI with alpha) to see the key laid over the Next and Live pictures.", es: "Los keys upstream entran y salen de golpe; los DSK hacen fundido a su propio ritmo. Elegí una vista previa NDI con alfa (en Churchfront Screens, mandá la pantalla de zócalos a NDI con alfa) para ver el key sobre las imágenes de Next y Live.")
         case .cameras: return tr("Canon (HTTP) works with no camera settings, reports where the camera points, and shows the presets saved on the camera. Most other cameras speak VISCA over IP (UDP 52381); PTZOptics also takes VISCA over TCP (5678). Set the switcher input each camera is plugged into, so putting it on Next lets the operator move it.", es: "Canon (HTTP) funciona sin configurar la cámara, informa hacia dónde apunta y muestra los presets guardados en la cámara. La mayoría de las otras cámaras hablan VISCA por IP (UDP 52381); PTZOptics también acepta VISCA por TCP (5678). Indicá la entrada del switcher donde está conectada cada cámara, así al ponerla en Next el operador puede moverla.")
-        case .virtual: return tr("A fixed camera on a USB capture box can follow a speaker with no motors: Churchfront Video crops its picture and sends the crop out as an NDI source for vMix or Zoom. Cropping is digital zoom, so a 4K input has far more room to zoom than a 1080p one. Many capture boxes take 4K over HDMI but only give 1080p over USB: the format list shows what this Mac really gets.", es: "Una cámara fija en una capturadora USB puede seguir a un orador sin motores: Churchfront Video recorta su imagen y manda el recorte como fuente NDI para vMix o Zoom. Recortar es zoom digital, así que una entrada 4K tiene mucho más margen de zoom que una de 1080p. Muchas capturadoras aceptan 4K por HDMI pero solo dan 1080p por USB: la lista de formatos muestra lo que esta Mac recibe de verdad.")
+        case .virtual: return tr("A fixed camera on a USB capture box can follow a speaker with no motors: Cámaras US crops its picture and sends the crop out as an NDI source for vMix or Zoom. Cropping is digital zoom, so a 4K input has far more room to zoom than a 1080p one. Many capture boxes take 4K over HDMI but only give 1080p over USB: the format list shows what this Mac really gets.", es: "Una cámara fija en una capturadora USB puede seguir a un orador sin motores: Cámaras US recorta su imagen y manda el recorte como fuente NDI para vMix o Zoom. Recortar es zoom digital, así que una entrada 4K tiene mucho más margen de zoom que una de 1080p. Muchas capturadoras aceptan 4K por HDMI pero solo dan 1080p por USB: la lista de formatos muestra lo que esta Mac recibe de verdad.")
         case .tracking: return tr("Track (under the joystick) makes a Canon camera follow a person, using its preview picture. It frames them as a shoulders-up, waist-up or full-length follow shot: eyes near the upper third, headroom to suit the shot, lead room on the side they face or walk toward, and gentle eased moves. Zooming by hand keeps tracking and holds the new size. Moving the joystick, a shot or a preset hands the camera back.", es: "Track (debajo del joystick) hace que una cámara Canon siga a una persona usando su imagen de vista previa. La encuadra como un plano de seguimiento de hombros, cintura o cuerpo entero: ojos cerca del tercio superior, aire arriba según el plano, espacio hacia donde mira o camina, y movimientos suaves. Si hacés zoom a mano, sigue el seguimiento y mantiene el nuevo tamaño. Al mover el joystick, una toma o un preset, la cámara vuelve a tu control.")
-        case .assistant: return tr("Connecting adds Churchfront Video to the Claude desktop app on this Mac. Claude can then find your switcher and cameras on the network, set them up with you, and run the switcher when you ask. It checks with you before changing anything live. Claude for Mac is free from claude.ai/download.", es: "Al conectar, Churchfront Video se agrega a la app de escritorio de Claude en esta Mac. Claude puede entonces encontrar tu switcher y tus cámaras en la red, configurarlos con vos y manejar el switcher cuando se lo pidas. Te consulta antes de cambiar algo que esté en vivo. Claude para Mac es gratis en claude.ai/download.")
-        case .file: return tr("The file is plain JSON. You, the system owner or Claude can edit it directly; Churchfront Video picks up changes within a second. A copy of the last setup that loaded cleanly is kept beside it.", es: "El archivo es JSON simple. Vos, el responsable del sistema o Claude pueden editarlo directamente; Churchfront Video toma los cambios en un segundo. Al lado se guarda una copia de la última configuración que cargó bien.")
+        case .assistant: return tr("Connecting adds Cámaras US to the Claude desktop app on this Mac. Claude can then find your switcher and cameras on the network, set them up with you, and run the switcher when you ask. It checks with you before changing anything live. Claude for Mac is free from claude.ai/download.", es: "Al conectar, Cámaras US se agrega a la app de escritorio de Claude en esta Mac. Claude puede entonces encontrar tu switcher y tus cámaras en la red, configurarlos con vos y manejar el switcher cuando se lo pidas. Te consulta antes de cambiar algo que esté en vivo. Claude para Mac es gratis en claude.ai/download.")
+        case .file: return tr("The file is plain JSON. You, the system owner or Claude can edit it directly; Cámaras US picks up changes within a second. A copy of the last setup that loaded cleanly is kept beside it.", es: "El archivo es JSON simple. Vos, el responsable del sistema o Claude pueden editarlo directamente; Cámaras US toma los cambios en un segundo. Al lado se guarda una copia de la última configuración que cargó bien.")
         }
     }
 }
@@ -281,7 +281,7 @@ struct SetupTab: View {
                 .buttonStyle(CueButton())
             }
             Card(title: "Camera admin login",
-                 help: tr("Only needed to delete or change presets stored on the cameras themselves. Saved in this Mac's Keychain, not in the setup file. One login for every Canon camera. macOS may ask for this Mac's password the first time Churchfront Video uses it after an update.", es: "Solo hace falta para borrar o cambiar presets guardados en las cámaras. Se guarda en el Llavero de esta Mac, no en el archivo de configuración. Un mismo usuario para todas las cámaras Canon. macOS puede pedir la contraseña de esta Mac la primera vez que Churchfront Video lo usa después de una actualización.")) {
+                 help: tr("Only needed to delete or change presets stored on the cameras themselves. Saved in this Mac's Keychain, not in the setup file. One login for every Canon camera. macOS may ask for this Mac's password the first time Cámaras US uses it after an update.", es: "Solo hace falta para borrar o cambiar presets guardados en las cámaras. Se guarda en el Llavero de esta Mac, no en el archivo de configuración. Un mismo usuario para todas las cámaras Canon. macOS puede pedir la contraseña de esta Mac la primera vez que Cámaras US lo usa después de una actualización.")) {
                 CameraLoginRow()
             }
             .frame(maxWidth: 760, alignment: .leading)
@@ -329,7 +329,7 @@ struct SetupTab: View {
                     .buttonStyle(CueButton())
             }
             if let e = store.fileError {
-                Text(tr("The file has a problem, so Churchfront Video is still using the last good setup: \(e)", es: "El archivo tiene un problema, así que Churchfront Video sigue usando la última configuración buena: \(e)"))
+                Text(tr("The file has a problem, so Cámaras US is still using the last good setup: \(e)", es: "El archivo tiene un problema, así que Cámaras US sigue usando la última configuración buena: \(e)"))
                     .font(.sans(12, .semibold)).foregroundStyle(T.danger).fixedSize(horizontal: false, vertical: true)
             }
             if store.readOnly {
@@ -425,7 +425,7 @@ struct ShotEditor: View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 6) {
                 if camera.shots.isEmpty {
-                    Text(tr("No shots saved in Churchfront Video yet. Save one from the main window, or add one here from the camera as it is now.", es: "Todavía no hay tomas guardadas en Churchfront Video. Guardá una desde la ventana principal, o agregá una acá desde la cámara como está ahora."))
+                    Text(tr("No shots saved in Cámaras US yet. Save one from the main window, or add one here from the camera as it is now.", es: "Todavía no hay tomas guardadas en Cámaras US. Guardá una desde la ventana principal, o agregá una acá desde la cámara como está ahora."))
                         .font(.sans(12)).foregroundStyle(T.inkSubtle)
                 }
                 ForEach($camera.shots) { $s in
@@ -520,7 +520,7 @@ struct StatusTab: View {
 
     var body: some View {
         Page {
-            PageHeader(title: "Status", purpose: tr("How Churchfront Video is talking to the switcher and cameras right now.", es: "Cómo se está comunicando Churchfront Video con el switcher y las cámaras ahora.")) {
+            PageHeader(title: "Status", purpose: tr("How Cámaras US is talking to the switcher and cameras right now.", es: "Cómo se está comunicando Cámaras US con el switcher y las cámaras ahora.")) {
                 Button("Copy report") {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.setString(StatusReport.text(booth), forType: .string)
@@ -665,7 +665,7 @@ enum StatusReport {
 
     /// Everything above as text.
     static func text(_ b: Booth) -> String {
-        var out = "Churchfront Video status, \(Date().formatted(date: .abbreviated, time: .standard))\n\nSWITCHER\n"
+        var out = "Cámaras US status, \(Date().formatted(date: .abbreviated, time: .standard))\n\nSWITCHER\n"
         out += switcherRows(b).map { "\($0.0): \($0.1)" }.joined(separator: "\n")
         out += "\n\nCAMERAS\n"
         out += b.ptz.cameras.map { c in cameraRows(c, b).map { "\($0.0): \($0.1)" }.joined(separator: "\n") }.joined(separator: "\n\n")
@@ -707,7 +707,7 @@ struct NDIPicker: View {
 }
 
 
-/// Setup > AI assistant: one button that adds Churchfront Video to the Claude desktop app.
+/// Setup > AI assistant: one button that adds Cámaras US to the Claude desktop app.
 struct AssistantSetup: View {
     @State private var state = ClaudeConnect.state()
     @State private var note: String?
@@ -717,7 +717,7 @@ struct AssistantSetup: View {
         Card(title: "Claude") {
             switch state {
             case .runFromDownloads:
-                Text(tr("Move Churchfront Video to your Applications folder and open it from there, then come back here to connect Claude.", es: "Mové Churchfront Video a tu carpeta Aplicaciones y abrilo desde ahí, y después volvé acá para conectar Claude."))
+                Text(tr("Move Cámaras US to your Applications folder and open it from there, then come back here to connect Claude.", es: "Mové Cámaras US a tu carpeta Aplicaciones y abrilo desde ahí, y después volvé acá para conectar Claude."))
                     .font(.sans(13)).fixedSize(horizontal: false, vertical: true)
             case .noClaude:
                 Text("Install the Claude desktop app first. It's free.").font(.sans(13))
@@ -726,7 +726,7 @@ struct AssistantSetup: View {
                     Button("I've installed it") { state = ClaudeConnect.state() }.buttonStyle(CueButton())
                 }
             case .notConnected, .stalePath:
-                Text(state == .stalePath ? "Claude is connected to another copy of Churchfront Video. Connect it to this one." : "Claude isn't connected yet.")
+                Text(state == .stalePath ? "Claude is connected to another copy of Cámaras US. Connect it to this one." : "Claude isn't connected yet.")
                     .font(.sans(13))
                 Button("Connect Claude") {
                     note = ClaudeConnect.connect()

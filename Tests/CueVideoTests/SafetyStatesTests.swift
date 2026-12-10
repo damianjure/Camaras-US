@@ -57,7 +57,7 @@ final class SafetyStatesTests: XCTestCase {
         XCTAssertEqual(why(tracking: true), .autoTracking)
         XCTAssertEqual(StageScanEligibility.Reason.autoTracking.text, "it's auto tracking")
         XCTAssertEqual(why(control: false), .noControl)
-        XCTAssertEqual(StageScanEligibility.Reason.noControl.text, "Churchfront Video doesn't have control of it")
+        XCTAssertEqual(StageScanEligibility.Reason.noControl.text, "Cámaras US doesn't have control of it")
     }
 
     func testReasonsAreInSpanishToo() {

@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Builds "Churchfront Video.app" (release) next to this script.
+# Builds "Cámaras US.app" (release) next to this script.
 # The executable inside, the bundle ID and the MCP binary keep their CueVideo names on purpose.
 set -e
 cd "$(dirname "$0")"
 MODE=${1:-release}
 swift build -c $MODE
 BIN="$(swift build -c $MODE --show-bin-path)/CueVideo"
-APP="Churchfront Video.app"
+APP="Cámaras US.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/CueVideo"
@@ -35,8 +35,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>Churchfront Video</string>
-  <key>CFBundleDisplayName</key><string>Churchfront Video</string>
+  <key>CFBundleName</key><string>Cámaras US</string>
+  <key>CFBundleDisplayName</key><string>Cámaras US</string>
   <key>CFBundleIdentifier</key><string>com.churchfront.cuevideo</string>
   <key>CFBundleExecutable</key><string>CueVideo</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -46,8 +46,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
-  <key>NSLocalNetworkUsageDescription</key><string>Churchfront Video controls your ATEM switcher and PTZ cameras and shows NDI video from your network.</string>
-  <key>NSCameraUsageDescription</key><string>Churchfront Video reads your USB video capture device so a fixed camera can follow a speaker and be sent out over NDI.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>Cámaras US controls your ATEM switcher and PTZ cameras and shows NDI video from your network.</string>
+  <key>NSCameraUsageDescription</key><string>Cámaras US reads your USB video capture device so a fixed camera can follow a speaker and be sent out over NDI.</string>
   <key>NSBonjourServices</key><array><string>_ndi._tcp</string><string>_blackmagic._tcp</string><string>_http._tcp</string></array>
 </dict>
 </plist>
