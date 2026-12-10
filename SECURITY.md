@@ -33,7 +33,8 @@ release notes if you'd like.
 
 ## How changes are checked
 
-Every pull request into `main` must pass these checks before it can merge:
+Pull requests into `main` run these checks. Commits pushed straight to `main` by the maintainer
+do not, so they are tested on the maintainer's Mac with `swift test`.
 
 | Check | What it does |
 | --- | --- |
@@ -41,8 +42,8 @@ Every pull request into `main` must pass these checks before it can merge:
 | **Security** | Scans the PR's commits for passwords and keys (gitleaks); fails if anything new listens on the network outside the reviewed control server and network control, or if that server stops binding to 127.0.0.1; fails if a package from outside Churchfront is added. |
 | **Security section** | The PR description's Security checklist is filled in, every line ticked or marked n/a with a reason. |
 
-Some of this code is written with AI assistance. AI-written code gets the same checks and a
-person reads the whole diff before it merges; the checklist says so.
+Some of this code is written with AI assistance. In a pull request it gets the same checks, and
+the checklist asks for the whole diff to be read before it merges.
 
 GitHub's own secret scanning (with push protection), Dependabot alerts and private vulnerability
 reporting are on for this repository.

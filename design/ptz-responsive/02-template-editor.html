@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Cámaras US · prototipo editor de plantillas libre (datos simulados)</title>
+<style>
+:root{--bg:#0f1113;--p:#181a1e;--p2:#202328;--p3:#2a2e35;--ln:#3a3f48;--tx:#e8eaed;--mu:#a7aeb9;--live:#ff7070;--next:#55d68f;--warn:#f5bf52;--info:#93b9ff;--bad:#ff9087}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+#board{width:1440px;height:980px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--p)}
+.top h1{margin:0;font-size:15px;font-weight:650;white-space:nowrap}
+.sim{margin:0;flex:1;font-size:12px;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:3px 9px}
+.grp{display:flex;align-items:center;gap:7px}
+.gl{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.seg{display:flex}
+.seg>button{border-radius:0;margin-left:-1px}
+.seg>button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg>button:last-child{border-radius:0 6px 6px 0}
+.btn,.seg>button{background:var(--p3);border:1px solid var(--ln);border-radius:6px;padding:5px 10px;min-height:30px;cursor:pointer;color:var(--tx)}
+.btn:hover,.seg>button:hover{background:#343942}
+.btn[aria-pressed="true"],.seg>button[aria-pressed="true"]{background:#34455f;border-color:var(--info);color:#fff;position:relative;z-index:1}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:2px 8px;min-height:26px;font-size:12px}
+.btn.pri{background:#2d4a7a;border-color:var(--info)}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
+#board.big .main{grid-template-columns:minmax(0,1fr)}
+#board.big .notes{display:none}
+.notes{border-right:1px solid var(--ln);padding:12px 14px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px;background:var(--p)}
+.notes h2{margin:0;font-size:13px}
+.notes ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.notes li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:12px;color:#cdd2da}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--info);color:#0b1020;font:700 11px/1 system-ui;flex:none}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:0 5px;border-radius:4px;border:1px solid var(--ln);color:var(--mu);margin-right:4px;white-space:nowrap}
+.t-new{color:var(--next);border-color:var(--next)}.t-chg{color:var(--info);border-color:var(--info)}.t-fix{color:var(--warn);border-color:var(--warn)}
+code{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:#c9d4e6}
+.card{border:1px solid var(--ln);border-radius:8px;padding:9px 10px;background:var(--p2);font-size:12px}
+.card h3{margin:0 0 5px;font-size:12px}
+.card.dash{border-style:dashed}
+.before{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.before span{border:1px solid var(--ln);border-radius:4px;padding:1px 5px;font-size:11px;color:var(--mu)}
+.editor{display:grid;grid-template-columns:minmax(0,1fr) 310px;min-height:0}
+.stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:12px 14px;min-height:0}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.readout{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfd6e2;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 8px}
+.hint{font-size:12px;color:var(--mu)}
+.cwrap{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;background:#15171a;border:1px solid var(--ln);border-radius:8px}
+#canvas{position:relative;background:#000;outline:1px solid #555;touch-action:none;user-select:none;-webkit-user-select:none}
+#canvas.bgjpg{background:radial-gradient(120% 90% at 80% 10%,#6b4f2a 0,#3a2c1d 35%,#191410 75%)}
+.bglbl{position:absolute;right:8px;bottom:6px;font-size:11px;color:#d9c39c;opacity:.8;pointer-events:none}
+.win{position:absolute;overflow:hidden;outline:1px solid rgba(255,255,255,.55);background:#0b0c0e}
+.win.sel{outline:2px solid var(--info)}
+.win:focus-visible{outline:3px solid #fff}
+.tb{position:absolute;left:0;top:0;right:0;height:22px;display:flex;align-items:center;gap:6px;padding:0 6px;background:rgba(14,16,19,.82);font-size:11px;font-weight:600;cursor:move;white-space:nowrap;overflow:hidden;z-index:2}
+.tb .n{background:#fff;color:#000;border-radius:3px;padding:0 4px}
+.tb .k{color:var(--mu);font-weight:500}
+.tb .nos{color:var(--warn)}
+.panzone{position:absolute;inset:0;cursor:grab;z-index:1}
+.pic{position:absolute;pointer-events:none;overflow:hidden}
+.pic::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 10%),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 10%)}
+.slbl{position:absolute;left:3%;top:4%;color:#fff;font-weight:650;opacity:.9;white-space:nowrap}
+.fig{position:absolute;width:9%;height:46%}
+.fig::before{content:"";position:absolute;left:22%;top:0;width:56%;height:24%;border-radius:50%;background:#e7c39d}
+.fig::after{content:"";position:absolute;left:0;top:26%;width:100%;height:74%;border-radius:40% 40% 8% 8%;background:#2f3a55}
+.slide{position:absolute;left:18%;top:20%;width:64%;height:56%;background:#f3f1ea;color:#1c2a28;display:grid;place-items:center;font-weight:700;border-radius:2%}
+.nosig{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--warn);font-weight:600;background:repeating-linear-gradient(135deg,#1a1b1e 0 12px,#141518 12px 24px)}
+.ghost{position:absolute;opacity:.35;outline:1px dashed #fff;cursor:grab;z-index:40}
+.ghost .pic{inset:0}
+#board .win.framing{z-index:50}
+.gh{position:absolute;width:14px;height:14px;background:#fff;border:2px solid var(--info);border-radius:50%;z-index:60;transform:translate(-50%,-50%)}
+.selbox{position:absolute;pointer-events:none;z-index:55}
+.h{position:absolute;width:12px;height:12px;background:var(--info);border:2px solid #0b1020;border-radius:2px;pointer-events:auto;transform:translate(-50%,-50%)}
+.h.n,.h.s{cursor:ns-resize}.h.e,.h.w{cursor:ew-resize}.h.nw,.h.se{cursor:nwse-resize}.h.ne,.h.sw{cursor:nesw-resize}
+.guide{position:absolute;background:#ff4fd8;z-index:70;pointer-events:none}
+.statusline{display:flex;align-items:center;gap:8px;font-size:12px;color:#cfd6e2}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.rail{border-left:1px solid var(--ln);background:var(--p);padding:12px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:12px}
+.rail h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu)}
+.wlist{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;list-style:none}
+.witem{width:100%;display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:6px 8px;cursor:pointer}
+.witem[aria-pressed="true"]{border-color:var(--info);background:#243249}
+.witem small{display:block;color:var(--mu);font-size:11px}
+.badge{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;border:1px solid}
+.b-ok{color:var(--next);border-color:var(--next)}.b-warn{color:var(--warn);border-color:var(--warn)}
+.insp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:center}
+.insp label{font-size:12px;color:var(--mu)}
+.px input[type=number],.insp select{width:100%;background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:4px 6px;min-height:28px}
+.px{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.px div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:4px}
+.note{font-size:11px;color:var(--mu)}
+.warnbox{font-size:12px;color:var(--warn);border:1px solid rgba(245,191,82,.5);border-radius:6px;padding:6px 8px;background:rgba(245,191,82,.07)}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="board">
+  <header class="top">
+    <h1>Plantillas · editor libre (prototipo)</h1>
+    <p class="sim"><strong>DATOS SIMULADOS.</strong> Prototipo HTML: no envía nada por NDI y no está verificado en la app nativa. Caso: sin marco PNG, con o sin fondo JPG.</p>
+    <div class="grp"><span class="gl" id="bgl">Fondo</span>
+      <div class="seg" role="group" aria-labelledby="bgl">
+        <button type="button" data-bg="none" aria-pressed="true">Ninguno</button>
+        <button type="button" data-bg="jpg" aria-pressed="false">JPG</button>
+      </div>
+    </div>
+    <button type="button" class="btn pri" id="bigBtn" aria-pressed="false">Ampliar</button>
+  </header>
+  <div class="main">
+    <aside class="notes" aria-label="Cambios propuestos">
+      <h2>Qué cambia en el editor</h2>
+      <ol>
+        <li><i class="mk">1</i><span><span class="tag t-chg">CAMBIA</span>Mover la ventana desde su <b>barra de título</b>. Hoy solo con los controles X / Y (<code>TemplatesSetup.swift:245–249</code>).</span></li>
+        <li><i class="mk">2</i><span><span class="tag t-new">NUEVO</span><b>Esquinas y bordes</b> cambian el tamaño. Shift mantiene la proporción; candado 16:9 por ventana.</span></li>
+        <li><i class="mk">3</i><span><span class="tag t-fix">ARREGLA</span>Si la ventana no entra, <b>se corre hacia adentro</b>. Hoy el ancho queda trabado por X (<code>w = min(v, 1 − x)</code>).</span></li>
+        <li><i class="mk">4</i><span><span class="tag t-new">NUEVO</span><b>Guías</b> con bordes, centro y otras ventanas. ⌘ mientras arrastrás = sin guías.</span></li>
+        <li><i class="mk">5</i><span><span class="tag">SIN CAMBIO</span>Arrastrar <b>adentro</b> mueve la imagen de la cámara, como hoy (<code>:301–342</code>).</span></li>
+        <li><i class="mk">6</i><span><span class="tag t-new">NUEVO</span><b>Encuadrar</b> (doble clic): la cámara completa en transparencia; sus esquinas hacen zoom. También rueda del mouse.</span></li>
+        <li><i class="mk">7</i><span><span class="tag t-fix">ARREGLA</span>Aviso cuando la <b>forma de la ventana recorta</b> la cámara. Hoy se recorta al centro sin avisar (<code>OutputTemplate.swift:116–127</code>).</span></li>
+        <li><i class="mk">8</i><span><span class="tag t-fix">ARREGLA</span>Ventana nueva en un <b>lugar libre</b>; hoy siempre cae en el mismo punto (<code>:126–127</code>). Orden de capas.</span></li>
+        <li><i class="mk">9</i><span><span class="tag t-new">NUEVO</span><b>Ampliar</b>: el editor ocupa toda la ventana; Esc vuelve. Hoy el preview mide como máximo 560 pt (<code>:348</code>).</span></li>
+        <li><i class="mk">10</i><span><span class="tag t-fix">ARREGLA</span>Estado honesto: amarillo si alguna ventana no tiene señal. Hoy verde con «0 de 3 en vivo».</span></li>
+      </ol>
+      <div class="card">
+        <h3>Antes · por ventana</h3>
+        <div class="before"><span>Zoom</span><span>Izq–der</span><span>Arriba–abajo</span><span>X</span><span>Y</span><span>Ancho</span><span>Alto</span></div>
+        <p class="note" style="margin:6px 0 0">7 controles deslizantes por ventana, todos visibles. Izq–der y Arriba–abajo parecen activos con zoom al mínimo, pero no hacen nada.</p>
+      </div>
+      <div class="card dash">
+        <h3>Límites</h3>
+        <p class="note" style="margin:0">Imágenes de cámara simuladas. Las medidas son píxeles de una salida 1920 × 1080. El caso con marco PNG queda como está.</p>
+      </div>
+    </aside>
+    <section class="editor" aria-label="Editor de plantilla">
+      <div class="stage">
+        <div class="toolbar">
+          <span class="readout" id="readout" aria-live="polite"></span>
+          <span class="hint" id="hint"></span>
+        </div>
+        <div class="cwrap" id="cwrap"><div id="canvas" aria-label="Salida de la plantilla 1920 por 1080"></div></div>
+        <div class="statusline" id="status" role="status"></div>
+      </div>
+      <aside class="rail" aria-label="Ventanas e inspector">
+        <div>
+          <h2 id="wl">Ventanas</h2>
+          <ul class="wlist" id="wlist" aria-labelledby="wl"></ul>
+          <div class="row" style="margin-top:6px"><button type="button" class="btn sm" id="addBtn">+ Agregar una ventana</button></div>
+        </div>
+        <div id="insp"></div>
+      </aside>
+    </section>
+  </div>
+</div>
+<script>
+"use strict";
+const OUT = { w: 1920, h: 1080 };
+const MINW = 96, MINH = 54, R169 = 16 / 9;
+const SRC = {
+  pulpito: { name: "Púlpito", kind: "NDI", bg: "linear-gradient(180deg,#3b4a63 0,#1d2433 70%,#171b24 100%)", figs: [[45.5, 28]] },
+  banda: { name: "Banda", kind: "USB", bg: "linear-gradient(180deg,#4b3b5e 0,#221a2c 75%)", figs: [[18, 36], [45, 32], [72, 36]] },
+  pantalla: { name: "Pantalla ProPresenter", kind: "NDI", bg: "linear-gradient(180deg,#2f5a52,#14261f)", slide: "Bienvenidos" },
+  none: { name: "Sin fuente", kind: "" }
+};
+let wins = [
+  { id: 1, src: "pulpito", x: 80, y: 90, w: 1000, h: 900, lock: false, zoom: 1.3, cx: 0.5, cy: 0.42 },
+  { id: 2, src: "banda", x: 1160, y: 90, w: 680, h: 383, lock: true, zoom: 1, cx: 0.5, cy: 0.5 },
+  { id: 3, src: "none", x: 1160, y: 560, w: 560, h: 430, lock: false, zoom: 1, cx: 0.5, cy: 0.5 }
+];
+let sel = 1, framing = false, bg = "none", big = false, pendingDelete = null, guides = [], drag = null, k = 1;
+const $ = (id) => document.getElementById(id);
+const board = $("board"), canvas = $("canvas"), cwrap = $("cwrap");
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const byId = (id) => wins.find((w) => w.id === id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* La imagen llena la ventana sin deformarse (como fill() en la app) y el zoom la agranda. */
+function geom(win) {
+  const s = Math.max(win.w / 16, win.h / 9) * win.zoom;
+  const PW = 16 * s, PH = 9 * s;
+  let left = clamp(win.w / 2 - win.cx * PW, win.w - PW, 0);
+  let top = clamp(win.h / 2 - win.cy * PH, win.h - PH, 0);
+  win.cx = (win.w / 2 - left) / PW; win.cy = (win.h / 2 - top) / PH;
+  return { PW, PH, left, top, visW: win.w / PW, visH: win.h / PH };
+}
+function picHTML(src, pw) {
+  const s = SRC[src];
+  let h = `<span class="slbl" style="font-size:${Math.max(9, pw * 0.028)}px">${esc(s.name)} · cámara 16:9</span>`;
+  (s.figs || []).forEach(([l, t]) => { h += `<i class="fig" style="left:${l}%;top:${t}%"></i>`; });
+  if (s.slide) h += `<div class="slide" style="font-size:${Math.max(9, pw * 0.06)}px">${esc(s.slide)}</div>`;
+  return h;
+}
+function snapTargets(exceptId) {
+  const xs = [0, OUT.w, OUT.w / 2], ys = [0, OUT.h, OUT.h / 2];
+  wins.forEach((o) => { if (o.id !== exceptId) { xs.push(o.x, o.x + o.w, o.x + o.w / 2); ys.push(o.y, o.y + o.h, o.y + o.h / 2); } });
+  return { xs, ys };
+}
+function nearest(v, list, thr) {
+  let best = null;
+  list.forEach((t) => { const d = t - v; if (Math.abs(d) <= thr && (best === null || Math.abs(d) < Math.abs(best))) best = d; });
+  return best;
+}
+function snapMove(r, id) {
+  const { xs, ys } = snapTargets(id), thr = 8 / k;
+  let bx = null, gx = null, by = null, gy = null;
+  [r.x, r.x + r.w / 2, r.x + r.w].forEach((e) => { const d = nearest(e, xs, thr); if (d !== null && (bx === null || Math.abs(d) < Math.abs(bx))) { bx = d; gx = e + d; } });
+  [r.y, r.y + r.h / 2, r.y + r.h].forEach((e) => { const d = nearest(e, ys, thr); if (d !== null && (by === null || Math.abs(d) < Math.abs(by))) { by = d; gy = e + d; } });
+  if (bx !== null) { r.x += bx; guides.push({ a: "x", p: gx }); }
+  if (by !== null) { r.y += by; guides.push({ a: "y", p: gy }); }
+  return r;
+}
+function snapEdge(v, list, axis) {
+  const d = nearest(v, list, 8 / k);
+  if (d === null) return v;
+  guides.push({ a: axis, p: v + d });
+  return v + d;
+}
+function resizeRect(s, dir, dx, dy, prop, ratio, snapOn, id) {
+  let x1 = s.x, y1 = s.y, x2 = s.x + s.w, y2 = s.y + s.h;
+  const T = snapTargets(id);
+  if (dir.includes("w")) x1 = s.x + dx;
+  if (dir.includes("e")) x2 = s.x + s.w + dx;
+  if (dir.includes("n")) y1 = s.y + dy;
+  if (dir.includes("s")) y2 = s.y + s.h + dy;
+  if (snapOn && !prop) {
+    if (dir.includes("w")) x1 = snapEdge(x1, T.xs, "x");
+    if (dir.includes("e")) x2 = snapEdge(x2, T.xs, "x");
+    if (dir.includes("n")) y1 = snapEdge(y1, T.ys, "y");
+    if (dir.includes("s")) y2 = snapEdge(y2, T.ys, "y");
+  }
+  x1 = clamp(x1, 0, x2 - MINW); x2 = clamp(x2, x1 + MINW, OUT.w);
+  y1 = clamp(y1, 0, y2 - MINH); y2 = clamp(y2, y1 + MINH, OUT.h);
+  if (prop) {
+    const horiz = dir.includes("e") || dir.includes("w");
+    let w = x2 - x1, h = y2 - y1;
+    if (horiz) h = w / ratio; else w = h * ratio;
+    const maxW = dir.includes("w") ? x2 : (horiz ? OUT.w - x1 : OUT.w - s.x);
+    const maxH = dir.includes("n") ? y2 : OUT.h - y1;
+    w = Math.max(MINW, Math.min(w, maxW, maxH * ratio)); h = w / ratio;
+    if (dir.includes("n")) y1 = y2 - h; else y2 = y1 + h;
+    if (dir.includes("w")) x1 = x2 - w; else if (horiz) x2 = x1 + w; else { x1 = Math.min(s.x, OUT.w - w); x2 = x1 + w; }
+  }
+  return { x: Math.round(x1), y: Math.round(y1), w: Math.round(x2 - x1), h: Math.round(y2 - y1) };
+}
+
+function fitCanvas() {
+  const cw = cwrap.clientWidth - 24, ch = cwrap.clientHeight - 24;
+  const w = Math.max(200, Math.min(cw, ch * R169));
+  canvas.style.width = w + "px"; canvas.style.height = (w / R169) + "px";
+  k = w / OUT.w;
+}
+function renderCanvas() {
+  fitCanvas();
+  canvas.className = bg === "jpg" ? "bgjpg" : "";
+  let h = bg === "jpg" ? `<span class="bglbl">Fondo JPG (simulado)</span>` : "";
+  wins.forEach((win, i) => {
+    const g = geom(win), isSel = win.id === sel, s = SRC[win.src];
+    const L = win.x * k, T = win.y * k, W = win.w * k, H = win.h * k;
+    const label = `Ventana ${i + 1}, ${s.name}, ${win.w} por ${win.h} píxeles`;
+    h += `<div class="win${isSel ? " sel" : ""}${isSel && framing ? " framing" : ""}" id="w-${win.id}" data-win="${win.id}" tabindex="0" role="button" aria-pressed="${isSel}" aria-label="${esc(label)}" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+    h += `<div class="tb" data-act="move" data-id="${win.id}"><span class="n">${i + 1}</span>${esc(s.name)}${s.kind ? ` <span class="k">${s.kind}</span>` : ""}${win.src === "none" ? ` <span class="nos">· sin señal</span>` : ""}${isSel && framing ? ` <span class="k">· encuadrando, Esc termina</span>` : ""}</div>`;
+    if (win.src === "none") h += `<div class="nosig">Sin señal<br><span style="font-weight:400;font-size:11px">Elegí una fuente a la derecha</span></div>`;
+    else h += `<div class="pic" style="left:${g.left * k}px;top:${g.top * k}px;width:${g.PW * k}px;height:${g.PH * k}px;background:${s.bg}">${picHTML(win.src, g.PW * k)}</div>`;
+    h += `<div class="panzone" data-act="pan" data-id="${win.id}"></div></div>`;
+  });
+  const sw = byId(sel);
+  if (sw) {
+    const g = geom(sw), L = sw.x * k, T = sw.y * k, W = sw.w * k, H = sw.h * k;
+    if (framing && sw.src !== "none") {
+      const gl = (sw.x + g.left) * k, gt = (sw.y + g.top) * k, gw = g.PW * k, gh = g.PH * k;
+      h += `<div class="ghost" data-act="gpan" data-id="${sw.id}" style="left:${gl}px;top:${gt}px;width:${gw}px;height:${gh}px"><div class="pic" style="background:${SRC[sw.src].bg}">${picHTML(sw.src, gw)}</div></div>`;
+      [["nw", gl, gt], ["ne", gl + gw, gt], ["sw", gl, gt + gh], ["se", gl + gw, gt + gh]].forEach(([d, x, y]) => {
+        h += `<span class="gh" data-act="gzoom" data-dir="${d}" data-id="${sw.id}" style="left:${x}px;top:${y}px;cursor:${d === "nw" || d === "se" ? "nwse" : "nesw"}-resize" title="Arrastrá para hacer zoom"></span>`;
+      });
+    } else {
+      h += `<div class="selbox" style="left:${L}px;top:${T}px;width:${W}px;height:${H}px">`;
+      [["nw", 0, 0], ["n", 50, 0], ["ne", 100, 0], ["e", 100, 50], ["se", 100, 100], ["s", 50, 100], ["sw", 0, 100], ["w", 0, 50]].forEach(([d, x, y]) => {
+        h += `<span class="h ${d}" data-act="resize" data-dir="${d}" data-id="${sw.id}" style="left:${x}%;top:${y}%"></span>`;
+      });
+      h += `</div>`;
+    }
+  }
+  guides.forEach((g) => {
+    h += g.a === "x" ? `<i class="guide" style="left:${g.p * k}px;top:-6px;width:1px;height:calc(100% + 12px)"></i>` : `<i class="guide" style="top:${g.p * k}px;left:-6px;height:1px;width:calc(100% + 12px)"></i>`;
+  });
+  canvas.innerHTML = h;
+}
+function cropNote(win) {
+  if (win.src === "none") return null;
+  const g = geom(win);
+  if (win.zoom > 1.001) return null;
+  if (g.visW < 0.98) return `La forma de la ventana recorta la cámara: se ve el ${Math.round(g.visW * 100)} % del ancho.`;
+  if (g.visH < 0.98) return `La forma de la ventana recorta la cámara: se ve el ${Math.round(g.visH * 100)} % del alto.`;
+  return null;
+}
+function renderList() {
+  $("wlist").innerHTML = wins.map((win, i) => {
+    const s = SRC[win.src], ok = win.src !== "none";
+    return `<li><button type="button" class="witem" data-pick="${win.id}" aria-pressed="${win.id === sel}"><b>${i + 1}</b><span>${esc(s.name)}<small>${win.w} × ${win.h} px${cropNote(win) ? " · recorta" : ""}</small></span><span class="badge ${ok ? "b-ok" : "b-warn"}">${ok ? "con señal" : "sin señal"}</span></button></li>`;
+  }).join("");
+}
+function renderInspector() {
+  const win = byId(sel), box = $("insp");
+  if (!win) { box.innerHTML = `<p class="note">Elegí una ventana.</p>`; return; }
+  const i = wins.indexOf(win), note = cropNote(win);
+  const opts = Object.keys(SRC).map((key) => `<option value="${key}"${key === win.src ? " selected" : ""}>${esc(key === "none" ? "Elegí una fuente" : SRC[key].name + " (" + SRC[key].kind + ")")}</option>`).join("");
+  box.innerHTML = `
+    <h2 style="margin:0 0 8px">Ventana ${i + 1}</h2>
+    <div class="insp">
+      <label for="f-src">Entrada</label><select id="f-src">${opts}</select>
+    </div>
+    <p class="note" style="margin:10px 0 4px">Posición y tamaño (px de la salida 1920 × 1080)</p>
+    <div class="px">
+      <div><label for="f-x">X</label><input id="f-x" type="number" value="${win.x}" min="0" max="${OUT.w - win.w}"></div>
+      <div><label for="f-y">Y</label><input id="f-y" type="number" value="${win.y}" min="0" max="${OUT.h - win.h}"></div>
+      <div><label for="f-w">Ancho</label><input id="f-w" type="number" value="${win.w}" min="${MINW}" max="${OUT.w}"></div>
+      <div><label for="f-h">Alto</label><input id="f-h" type="number" value="${win.h}" min="${MINH}" max="${OUT.h}"></div>
+    </div>
+    <p class="note" style="margin:4px 0 0">Si no entra, la ventana se corre hacia adentro. Flechas: mover 1 px · Shift+flechas: 10 px.</p>
+    <label style="display:flex;gap:6px;align-items:center;margin-top:8px;font-size:12px"><input id="f-lock" type="checkbox"${win.lock ? " checked" : ""}> Mantener proporción 16:9</label>
+    <p class="note" style="margin:12px 0 4px">Encuadre de la cámara</p>
+    <div class="insp">
+      <label for="f-zoom">Zoom</label>
+      <div style="display:flex;gap:6px;align-items:center"><input id="f-zoom" type="range" min="100" max="600" step="5" value="${Math.round(win.zoom * 100)}" ${win.src === "none" ? "disabled" : ""} style="flex:1"><output for="f-zoom" style="width:44px;text-align:right">${Math.round(win.zoom * 100)} %</output></div>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn sm" id="b-frame" aria-pressed="${framing}" ${win.src === "none" ? "disabled" : ""}>${framing ? "Terminar encuadre" : "Encuadrar"}</button>
+      <button type="button" class="btn sm" id="b-reset" ${win.src === "none" || (win.zoom === 1 && Math.abs(win.cx - 0.5) < 0.001 && Math.abs(win.cy - 0.5) < 0.001) ? "disabled" : ""}>Restablecer encuadre</button>
+    </div>
+    ${note ? `<p class="warnbox" style="margin:8px 0 0">${esc(note)} Activá «Mantener 16:9» para verla completa.</p>` : ""}
+    <p class="note" style="margin:12px 0 4px">Capas</p>
+    <div class="row">
+      <button type="button" class="btn sm" id="b-front" ${i === wins.length - 1 ? "disabled" : ""}>Traer al frente</button>
+      <button type="button" class="btn sm" id="b-back" ${i === 0 ? "disabled" : ""}>Enviar atrás</button>
+    </div>
+    <div class="row" style="margin-top:12px">
+      ${pendingDelete === win.id
+        ? `<span style="font-size:12px">¿Quitar la ventana ${i + 1}?</span><button type="button" class="btn sm danger" id="b-delyes">Quitar</button><button type="button" class="btn sm" id="b-delno">Cancelar</button>`
+        : `<button type="button" class="btn sm danger" id="b-del">Quitar ventana</button>`}
+    </div>`;
+}
+function renderStatus() {
+  const total = wins.length, live = wins.filter((w) => w.src !== "none").length;
+  const all = live === total && total > 0;
+  const color = all ? "var(--next)" : "var(--warn)";
+  const text = total === 0 ? "Sin ventanas: la salida NDI está vacía."
+    : all ? `Enviando como «Template 1» · ${live} de ${total} ventanas con señal`
+    : live === 0 ? `Enviando como «Template 1», pero ninguna ventana tiene señal: la salida está vacía.`
+    : `Enviando como «Template 1» · ${live} de ${total} ventanas con señal · revisá las ventanas en amarillo`;
+  $("status").innerHTML = `<span class="dot" style="background:${color}"></span><span>${text}</span><span class="note">(simulado)</span>`;
+  const win = byId(sel);
+  $("readout").textContent = win ? `Ventana ${wins.indexOf(win) + 1} · X ${win.x} · Y ${win.y} · ${win.w} × ${win.h} px · zoom ${Math.round(win.zoom * 100)} %` : "Sin selección";
+  $("hint").textContent = framing
+    ? "Encuadrando: arrastrá la imagen para moverla, sus esquinas hacen zoom. Esc termina."
+    : "Barra: mover · Esquinas y bordes: tamaño (Shift = proporción, ⌘ = sin guías) · Adentro: mover imagen · Doble clic o rueda: zoom";
+}
+function render() {
+  const fid = document.activeElement && document.activeElement.id;
+  board.classList.toggle("big", big);
+  renderCanvas(); renderList(); renderInspector(); renderStatus();
+  $("bigBtn").setAttribute("aria-pressed", String(big));
+  $("bigBtn").textContent = big ? "Salir de ampliar (Esc)" : "Ampliar";
+  document.querySelectorAll("[data-bg]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.bg === bg)));
+  if (fid && $(fid) && document.activeElement !== $(fid)) $(fid).focus();
+}
+
+/* Arrastres: mover, redimensionar, mover imagen y zoom. */
+let lastTap = null;
+canvas.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0) return;
+  const t = e.target.closest("[data-act]");
+  const winEl = e.target.closest("[data-win]");
+  if (!t) { if (!winEl && framing) { framing = false; render(); } return; }
+  const id = Number(t.dataset.id), win = byId(id);
+  if (sel !== id) { sel = id; framing = false; pendingDelete = null; }
+  const act = t.dataset.act;
+  if (act === "pan" && win.src === "none") { render(); return; }
+  const g = geom(win);
+  drag = { act, id, dir: t.dataset.dir, sx: e.clientX, sy: e.clientY, start: { x: win.x, y: win.y, w: win.w, h: win.h, cx: win.cx, cy: win.cy, zoom: win.zoom, PW: g.PW, PH: g.PH } };
+  canvas.setPointerCapture(e.pointerId);
+  e.preventDefault();
+  render();
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (!drag) return;
+  const win = byId(drag.id), s = drag.start;
+  if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 3) return;
+  drag.moved = true;
+  const dx = (e.clientX - drag.sx) / k, dy = (e.clientY - drag.sy) / k;
+  guides = [];
+  if (drag.act === "move") {
+    let r = { x: s.x + dx, y: s.y + dy, w: s.w, h: s.h };
+    if (!e.metaKey) r = snapMove(r, win.id);
+    win.x = Math.round(clamp(r.x, 0, OUT.w - win.w)); win.y = Math.round(clamp(r.y, 0, OUT.h - win.h));
+  } else if (drag.act === "resize") {
+    const prop = e.shiftKey || win.lock, ratio = win.lock ? R169 : s.w / s.h;
+    Object.assign(win, resizeRect(s, drag.dir, dx, dy, prop, ratio, !e.metaKey, win.id));
+  } else if (drag.act === "pan" || drag.act === "gpan") {
+    win.cx = s.cx - dx / s.PW; win.cy = s.cy - dy / s.PH;
+  } else if (drag.act === "gzoom") {
+    const sx = drag.dir.includes("e") ? 1 : -1, sy = drag.dir.includes("s") ? 1 : -1;
+    const f = 1 + ((sx * dx) / (s.PW / 2) + (sy * dy) / (s.PH / 2)) / 2;
+    win.zoom = clamp(s.zoom * f, 1, 6);
+  }
+  render();
+});
+function endDrag(e) {
+  if (!drag) return;
+  const { act, id, moved } = drag;
+  drag = null; guides = [];
+  if (e.type === "pointerup" && !moved && act === "pan") {
+    const tap = { id, time: e.timeStamp, x: e.clientX, y: e.clientY };
+    if (lastTap && lastTap.id === id && tap.time - lastTap.time < 450 && Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 6) {
+      framing = !framing;
+      lastTap = null;
+    } else lastTap = tap;
+  } else lastTap = null;
+  render();
+}
+canvas.addEventListener("pointerup", endDrag);
+canvas.addEventListener("pointercancel", endDrag);
+canvas.addEventListener("wheel", (e) => {
+  const t = e.target.closest("[data-win],[data-act=gpan]");
+  if (!t) return;
+  const id = Number(t.dataset.win || t.dataset.id), win = byId(id);
+  if (win.src === "none") return;
+  e.preventDefault();
+  sel = id; win.zoom = clamp(win.zoom * Math.exp(-e.deltaY * 0.0015), 1, 6); render();
+}, { passive: false });
+canvas.addEventListener("focusin", (e) => {
+  const t = e.target.closest("[data-win]");
+  if (t && Number(t.dataset.win) !== sel) { sel = Number(t.dataset.win); framing = false; pendingDelete = null; render(); }
+});
+
+/* Lista, inspector y botones. */
+$("wlist").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pick]");
+  if (!b) return;
+  sel = Number(b.dataset.pick); framing = false; pendingDelete = null; render();
+});
+function setField(field, raw) {
+  const win = byId(sel), v = Math.round(Number(raw));
+  if (!win || !Number.isFinite(v)) { render(); return; }
+  if (field === "x") win.x = clamp(v, 0, OUT.w - win.w);
+  if (field === "y") win.y = clamp(v, 0, OUT.h - win.h);
+  if (field === "w") { win.w = clamp(v, MINW, OUT.w); if (win.lock) { win.h = Math.round(win.w / R169); if (win.h > OUT.h) { win.h = OUT.h; win.w = Math.round(OUT.h * R169); } } }
+  if (field === "h") { win.h = clamp(v, MINH, OUT.h); if (win.lock) { win.w = Math.round(win.h * R169); if (win.w > OUT.w) { win.w = OUT.w; win.h = Math.round(OUT.w / R169); } } }
+  win.x = clamp(win.x, 0, OUT.w - win.w); win.y = clamp(win.y, 0, OUT.h - win.h);
+  render();
+}
+$("insp").addEventListener("change", (e) => {
+  const win = byId(sel);
+  if (!win) return;
+  const id = e.target.id;
+  if (id === "f-zoom") render();
+  else if (id === "f-src") { win.src = e.target.value; if (win.src === "none") framing = false; render(); }
+  else if (id === "f-lock") {
+    win.lock = e.target.checked;
+    if (win.lock) { win.h = Math.round(win.w / R169); if (win.h > OUT.h) { win.h = OUT.h; win.w = Math.round(OUT.h * R169); } win.x = clamp(win.x, 0, OUT.w - win.w); win.y = clamp(win.y, 0, OUT.h - win.h); }
+    render();
+  } else if (["f-x", "f-y", "f-w", "f-h"].includes(id)) setField(id.slice(2), e.target.value);
+});
+$("insp").addEventListener("input", (e) => {
+  if (e.target.id === "f-zoom") {
+    const win = byId(sel);
+    win.zoom = Number(e.target.value) / 100;
+    e.target.nextElementSibling.textContent = `${e.target.value} %`;
+    renderCanvas(); renderStatus();
+  }
+});
+$("insp").addEventListener("click", (e) => {
+  const win = byId(sel);
+  if (!win) return;
+  const i = wins.indexOf(win);
+  switch (e.target.id) {
+    case "b-frame": framing = !framing; break;
+    case "b-reset": win.zoom = 1; win.cx = 0.5; win.cy = 0.5; break;
+    case "b-front": wins.splice(i, 1); wins.push(win); break;
+    case "b-back": wins.splice(i, 1); wins.unshift(win); break;
+    case "b-del": pendingDelete = win.id; break;
+    case "b-delno": pendingDelete = null; break;
+    case "b-delyes": wins = wins.filter((w) => w.id !== win.id); pendingDelete = null; framing = false; sel = wins.length ? wins[Math.max(0, i - 1)].id : null; break;
+    default: return;
+  }
+  render();
+  const again = $(e.target.id) || $("addBtn");
+  again.focus();
+});
+$("addBtn").addEventListener("click", () => {
+  const w = 640, h = 360, id = Math.max(0, ...wins.map((x) => x.id)) + 1;
+  const overlaps = (x, y) => wins.some((o) => x < o.x + o.w && x + w > o.x && y < o.y + o.h && y + h > o.y);
+  let spot = null;
+  for (let y = 0; y <= OUT.h - h && !spot; y += 40) for (let x = 0; x <= OUT.w - w && !spot; x += 40) if (!overlaps(x, y)) spot = { x, y };
+  if (!spot) { const last = wins[wins.length - 1]; spot = last ? { x: clamp(last.x + 48, 0, OUT.w - w), y: clamp(last.y + 48, 0, OUT.h - h) } : { x: 0, y: 0 }; }
+  wins.push({ id, src: "none", x: spot.x, y: spot.y, w, h, lock: true, zoom: 1, cx: 0.5, cy: 0.5 });
+  sel = id; framing = false; pendingDelete = null; render();
+});
+document.querySelectorAll("[data-bg]").forEach((b) => b.addEventListener("click", () => { bg = b.dataset.bg; render(); }));
+$("bigBtn").addEventListener("click", () => { big = !big; render(); });
+document.addEventListener("keydown", (e) => {
+  const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+  if (e.key === "Escape") {
+    if (pendingDelete !== null) pendingDelete = null; else if (framing) framing = false; else if (big) big = false; else return;
+    e.preventDefault(); render(); return;
+  }
+  if (typing) return;
+  const win = byId(sel);
+  if (!win || !board.contains(e.target)) return;
+  const step = e.shiftKey ? 10 : 1;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (moves[e.key]) {
+    e.preventDefault();
+    win.x = clamp(win.x + moves[e.key][0], 0, OUT.w - win.w); win.y = clamp(win.y + moves[e.key][1], 0, OUT.h - win.h);
+    render();
+  } else if ((e.key === "Delete" || e.key === "Backspace") && e.target.closest("#canvas")) {
+    e.preventDefault(); pendingDelete = win.id; render();
+  }
+});
+new ResizeObserver(() => { if (!drag) render(); }).observe(cwrap);
+render();
+</script>
+</body>
+</html>

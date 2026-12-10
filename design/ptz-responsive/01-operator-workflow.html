@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Cámaras US · wireframe Operate / Setup / Safety (datos simulados)</title>
+<style>
+:root{--bg:#0f1113;--p:#181a1e;--p2:#202328;--p3:#2a2e35;--ln:#3a3f48;--tx:#e8eaed;--mu:#a7aeb9;--live:#ff7070;--next:#55d68f;--warn:#f5bf52;--info:#93b9ff;--bad:#ff9087}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#board{width:1440px;height:980px;overflow:hidden;display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.top{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:1px solid var(--ln);background:var(--p)}
+.top h1{margin:0;font-size:15px;font-weight:650;white-space:nowrap}
+.sim{margin:0;flex:1;font-size:12px;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:3px 9px}
+.controls{display:flex;gap:18px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--ln);background:var(--p)}
+.grp{display:flex;align-items:center;gap:7px}
+.gl{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.05em}
+.seg{display:flex;gap:0}
+.seg>button{border-radius:0;margin-left:-1px}
+.seg>button:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.seg>button:last-child{border-radius:0 6px 6px 0}
+.btn,.seg>button{background:var(--p3);border:1px solid var(--ln);border-radius:6px;padding:5px 10px;min-height:30px;cursor:pointer;color:var(--tx)}
+.btn:hover,.seg>button:hover{background:#343942}
+.btn[aria-pressed="true"],.seg>button[aria-pressed="true"],.seg>button[aria-selected="true"]{background:#34455f;border-color:var(--info);color:#fff;position:relative;z-index:1}
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:2px 8px;min-height:24px;font-size:12px}
+.main{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:0}
+.notes{border-right:1px solid var(--ln);padding:12px 14px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:10px;background:var(--p)}
+.notes h2{margin:0;font-size:13px}
+.notes ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.notes li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:12px;color:#cdd2da}
+.mk{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--info);color:#0b1020;font:700 11px/1 system-ui;font-style:normal;flex:none}
+.tag{font-size:10px;font-weight:700;letter-spacing:.04em;padding:0 5px;border-radius:4px;border:1px solid var(--ln);color:var(--mu);margin-right:4px;white-space:nowrap}
+.tag.t-new{color:var(--next);border-color:var(--next)}.tag.t-chg{color:var(--info);border-color:var(--info)}.tag.t-fix{color:var(--warn);border-color:var(--warn)}
+.card{border:1px solid var(--ln);border-radius:8px;padding:9px 10px;background:var(--p2);font-size:12px}
+.card h3{margin:0 0 5px;font-size:12px}
+.bar{height:8px;border-radius:4px;background:#8f98a6;margin:2px 0 6px}
+.bar.good{background:var(--next)}
+.limits{border-style:dashed;color:#cdd2da}
+.stage{padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+.stagebar{display:flex;gap:12px;align-items:center;min-height:28px;font-size:12px;color:var(--mu)}
+.stagebar #wl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ev{margin-left:auto;color:var(--tx);text-align:right}
+.win{align-self:center;border:1px solid #4a505b;border-radius:10px;background:var(--bg);display:flex;flex-direction:column;flex:1;min-height:0;max-width:100%;overflow:hidden}
+.win[data-w="1440"]{width:1070px}.win[data-w="1100"]{width:820px}.win[data-w="900"]{width:670px}
+.tb{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--p2);border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.tb .dots{display:flex;gap:5px}.tb .dots i{width:10px;height:10px;border-radius:50%;background:#555b66}
+.tb b{font-size:13px}
+.tb .sp{flex:1}
+.content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:12px}
+.chip{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid;font-size:11px;font-weight:650;white-space:nowrap;flex:none;line-height:1.5}
+.c-live{color:var(--live);border-color:var(--live);background:#3a1a1a}
+.c-next{color:var(--next);border-color:var(--next);background:#14301f}
+.c-ok{color:var(--mu);border-color:var(--ln)}
+.c-miss{color:var(--warn);border-color:var(--warn);background:#33290f}
+.c-stale{color:var(--bad);border-color:var(--bad);background:#3a1d1a;border-style:dashed}
+.c-unk{color:var(--warn);border-color:var(--warn);border-style:dashed;background:repeating-linear-gradient(135deg,#2d2511 0 6px,#241e0e 6px 12px)}
+.c-info{color:var(--info);border-color:var(--info)}
+.panel{border:1px solid var(--ln);border-radius:8px;background:var(--p);padding:10px;min-width:0;display:flex;flex-direction:column;gap:8px}
+.panel>h3,.ph{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--ln);flex:none}
+.d-live{background:var(--live);border-color:var(--live)}.d-next{background:transparent;border-color:var(--next)}
+.sw{grid-area:sw;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.src{border:2px solid var(--ln);border-radius:8px;padding:8px 10px;background:var(--p);min-width:0}
+.src.next{border-color:var(--next)}.src.live{border-color:var(--live)}
+.src .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.src.next .lbl{color:var(--next)}.src.live .lbl{color:var(--live)}
+.src b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.src small{color:var(--mu)}
+.swctl{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center}
+.swctl .row2{display:flex;gap:6px}
+.swctl .btn{min-width:64px;font-weight:700;letter-spacing:.04em}
+.swctl small{font-size:10px;color:var(--warn)}
+.banner{grid-column:1/-1;border:1px dashed var(--warn);border-radius:6px;padding:5px 9px;font-size:12px;color:var(--warn)}
+.op{display:grid;gap:12px;align-content:start}
+.side{grid-area:ptz;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ptz{flex-direction:column}
+.padg{display:grid;grid-template-columns:repeat(3,34px);gap:3px}
+.padg .btn{padding:0;min-height:32px;width:34px}
+.ptzb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.ro{font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mu)}
+.leg{font-size:12px;display:flex;flex-direction:column;gap:5px}
+.leg div{display:block}
+.leg div .chip,.leg div .io{margin-right:5px}
+.lp{grid-area:list;min-height:0}
+.camhead{display:flex;flex-direction:column;gap:5px}
+.counts{display:flex;flex-wrap:wrap;gap:4px;font-size:11px}
+.filters{display:flex;gap:4px;flex-wrap:wrap}
+.camlist{list-style:none;margin:0;padding:0;overflow-y:auto;overflow-x:hidden;display:grid;gap:3px;align-content:start;border:1px solid var(--ln);border-radius:6px;padding:3px;background:#131518;min-height:0;flex:1}
+.row{display:grid;grid-template-columns:10px minmax(0,1fr) auto auto;gap:7px;align-items:center;width:100%;text-align:left;background:var(--p2);border:1px solid transparent;border-radius:5px;padding:4px 7px;min-height:32px;cursor:pointer}
+.row:hover{background:var(--p3)}
+.row[aria-current="true"]{border-color:var(--info);background:#26324a}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .chs{display:flex;gap:3px;justify-content:flex-end}
+.io{font:600 10px/1 ui-monospace,Menlo,monospace;color:var(--mu);white-space:nowrap}
+.ep{grid-area:ed;min-height:0}
+.edb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.pv{position:relative;aspect-ratio:16/9;border:2px dashed var(--ln);border-radius:6px;background:repeating-linear-gradient(45deg,#1a1d22 0 9px,#20242a 9px 18px);overflow:hidden}
+.pv.live{border:2px solid var(--live)}.pv.next{border:2px solid var(--next)}
+.pv .crop{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid var(--info);background:rgba(147,185,255,.08)}
+.pv .ov{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;font-size:12px;font-weight:650;color:var(--warn);background:rgba(15,17,19,.82)}
+.pv .tg{position:absolute;left:6px;top:6px}
+.pv .cap{position:absolute;left:4px;bottom:3px;z-index:1;font-size:10px;color:var(--mu);background:rgba(15,17,19,.8);padding:0 3px;border-radius:3px}
+.dl{margin:0;display:grid;gap:7px}
+.dl dt{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.dl dd{margin:1px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ctl{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.ctl .l{font-size:11px;color:var(--mu);width:44px}
+.hint{font-size:12px;color:var(--warn)}
+.setup{display:grid;gap:12px}
+.op-wrap{display:block}
+.opts{grid-area:opts;min-width:0}
+.opts .btns{display:flex;flex-direction:column;gap:6px}
+.opts code{font:11px/1.3 ui-monospace,Menlo,monospace;color:var(--mu);overflow-wrap:anywhere}
+.cfg{grid-area:cfg;min-width:0}
+.scl{grid-area:slist;min-height:0}
+.legl{font-size:11px;color:var(--mu)}
+.g{display:inline-block;font:700 10px/1 ui-monospace,Menlo,monospace;padding:2px 3px;border-radius:3px;border:1px solid var(--ln);white-space:nowrap}
+.g.ok{color:var(--next);border-color:#2c6b48}.g.no{color:var(--bad);border-color:#7a3a35;border-style:dashed}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.trio>div{border:1px solid var(--ln);border-radius:6px;padding:5px 7px;background:var(--p2);font-size:12px}
+.trio span{display:block;font-size:10px;color:var(--mu);text-transform:uppercase}
+.f{display:grid;gap:3px;font-size:12px}
+.f label{color:var(--mu)}
+.f select,.f input[type=text]{background:var(--p2);border:1px solid var(--ln);border-radius:6px;padding:5px 7px;min-height:30px;width:100%}
+.alert{margin:0;border:1px solid var(--bad);border-left-width:4px;border-radius:6px;padding:6px 9px;background:#2d1a19;font-size:12px}
+.subset{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;max-height:110px;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:5px;background:#131518}
+.subset label{display:flex;gap:4px;align-items:center;font-size:12px;white-space:nowrap}
+.safe{display:grid;gap:12px}
+.pl{display:flex;flex-wrap:wrap;gap:4px;max-height:92px;overflow:auto;border:1px solid var(--ln);border-radius:6px;padding:5px;background:#131518}
+.exl{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:130px;overflow:auto}
+.exl li{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;border:1px dashed var(--ln);border-radius:5px;padding:3px 6px}
+.auxr{display:grid;gap:6px;border:1px solid var(--ln);border-radius:6px;padding:7px;background:var(--p2)}
+.auxr .l1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.auxr select{background:var(--p3);border:1px solid var(--ln);border-radius:6px;padding:3px 6px;min-height:28px}
+.auxr .l2{font-size:12px;color:var(--mu);overflow-wrap:anywhere}
+.stt{border:1px solid var(--ln);border-radius:6px;padding:7px 9px;background:var(--p2);display:grid;gap:3px}
+.stt .t{font-weight:650;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stt p{margin:0;font-size:12px;color:var(--mu);overflow-wrap:anywhere}
+.stt.unc{border-style:dashed;border-color:var(--warn);background:repeating-linear-gradient(135deg,#2a2411 0 7px,#211c0e 7px 14px)}
+.stt.unc p{color:#e6d9b0}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px}
+.ba div{border:1px solid var(--ln);border-radius:6px;padding:5px 7px;overflow-wrap:anywhere}
+.ba .bef span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* Reflow keyed on the simulated window width (pt) */
+.win[data-w="1440"] .op{grid-template-columns:200px 340px minmax(0,1fr);grid-template-areas:"sw sw sw" "ptz list ed";grid-template-rows:auto minmax(0,1fr);height:100%}
+.win[data-w="1440"] .content{overflow-y:hidden}
+.win[data-w="1440"] .setup{grid-template-columns:200px 300px minmax(0,1fr);grid-template-areas:"opts slist cfg";height:100%;grid-template-rows:minmax(0,1fr)}
+.win[data-w="1440"] .safe{grid-template-columns:1.25fr 1fr 1fr;align-items:start}
+.win[data-w="1100"] .op{grid-template-columns:290px minmax(0,1fr);grid-template-areas:"sw sw" "ptz ptz" "list ed"}
+.win[data-w="1100"] .camlist{max-height:300px;flex:none}
+.win[data-w="1100"] .setup{grid-template-columns:260px minmax(0,1fr);grid-template-areas:"opts opts" "slist cfg"}
+.win[data-w="1100"] .safe{grid-template-columns:1fr 1fr}
+.win[data-w="1100"] .safe .scan{grid-column:1/-1}
+.win[data-w="900"] .op{grid-template-columns:minmax(0,1fr);grid-template-areas:"sw" "ptz" "list" "ed"}
+.win[data-w="900"] .camlist{max-height:176px;flex:none;grid-template-columns:1fr 1fr}
+.win[data-w="900"] .setup{grid-template-columns:220px minmax(0,1fr);grid-template-areas:"opts opts" "slist cfg"}
+.win[data-w="900"] .safe{grid-template-columns:minmax(0,1fr)}
+.win[data-w="900"] .sw{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.win[data-w="1100"] .ptz,.win[data-w="900"] .ptz{flex-direction:row;flex-wrap:wrap;align-items:center;gap:14px}
+.win[data-w="1100"] .leg,.win[data-w="900"] .leg{display:none}
+.win[data-w="1100"] .opts .btns,.win[data-w="900"] .opts .btns{flex-direction:row;flex-wrap:wrap}
+.win[data-w="900"] .edb{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+.win[data-w="900"] .trio{grid-template-columns:1fr}
+.win[data-w="900"] .row .io{display:none}
+.win[data-w="1100"] .setup .camlist,.win[data-w="900"] .setup .camlist{max-height:360px}
+.win[data-w="900"] .setup .camlist{grid-template-columns:1fr}
+.win[data-w="1100"] .setup .row,.win[data-w="900"] .setup .row{grid-template-columns:auto minmax(0,1fr);row-gap:3px}
+.win[data-w="1100"] .setup .row .dot,.win[data-w="900"] .setup .row .dot{display:none}
+.win[data-w="1100"] .setup .row .nm,.win[data-w="900"] .setup .row .nm{grid-column:1/-1}
+.win[data-w="1100"] .setup .row .chs,.win[data-w="900"] .setup .row .chs{justify-content:flex-start}
+</style>
+</head>
+<body>
+<div id="board">
+  <header class="top">
+    <h1>Cámaras US · wireframe de cambios UX</h1>
+    <p class="sim" role="note"><b>DATOS SIMULADOS.</b> Baja fidelidad, sin hardware ni efectos reales. No se compiló ni ejecutó la app: nada acá está verificado de forma nativa.</p>
+  </header>
+
+  <nav class="controls" aria-label="Controles del wireframe">
+    <div class="grp"><span class="gl" id="l-tab">Pantalla</span>
+      <div class="seg tl" role="tablist" aria-labelledby="l-tab">
+        <button role="tab" id="t-operate" data-act="tab" data-v="operate" data-fk="tab-operate" aria-controls="win">Operate</button>
+        <button role="tab" id="t-setup" data-act="tab" data-v="setup" data-fk="tab-setup" aria-controls="win">Setup</button>
+        <button role="tab" id="t-safety" data-act="tab" data-v="safety" data-fk="tab-safety" aria-controls="win">Safety</button>
+      </div></div>
+    <div class="grp" role="group" aria-labelledby="l-w"><span class="gl" id="l-w">Ancho de ventana</span>
+      <div class="seg">
+        <button data-act="width" data-v="1440" data-fk="w-1440">1440 pt</button>
+        <button data-act="width" data-v="1100" data-fk="w-1100">1100 pt · estrés</button>
+        <button data-act="width" data-v="900" data-fk="w-900">900 pt · objetivo futuro</button>
+      </div></div>
+    <div class="grp" role="group" aria-labelledby="l-c"><span class="gl" id="l-c">Cámaras virtuales</span>
+      <div class="seg">
+        <button data-act="cams" data-v="2" data-fk="c-2">2</button>
+        <button data-act="cams" data-v="8" data-fk="c-8">8</button>
+        <button data-act="cams" data-v="16" data-fk="c-16">16</button>
+      </div></div>
+    <div class="grp" role="group" aria-labelledby="l-a"><span class="gl" id="l-a">ATEM (simulado)</span>
+      <div class="seg">
+        <button data-act="atem" data-v="on" data-fk="a-on">Conectado</button>
+        <button data-act="atem" data-v="off" data-fk="a-off">Desconectado</button>
+      </div></div>
+  </nav>
+
+  <div class="main">
+    <aside class="notes" aria-label="Cambios propuestos">
+      <h2 id="nt-h"></h2>
+      <ol id="nt"></ol>
+      <div class="card" id="meter"></div>
+      <div class="card limits"><h3>Límites de este wireframe</h3>
+        Datos y estados 100% simulados. Los botones CUT / FADE, PTZ, AUX y Stage Scan son mock: no envían nada. <b>900 pt es un objetivo futuro de estrés; hoy no está soportado.</b> 1100 pt es de estrés y no está verificado. El frame se dibuja a ~0.74× pero los layouts se razonan en pt.</div>
+    </aside>
+
+    <section class="stage" aria-label="Prototipo interactivo">
+      <div class="stagebar"><span id="wl"></span><span id="ev" role="status" aria-live="polite"></span></div>
+      <div id="win" class="win" role="tabpanel"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var SRC=['NDI · MAC-ALTAR (Cam A)','NDI · MAC-PULPITO (Cam B)','NDI · SALA-FONDO (Cam C)','USB · Capture HD (Cam D)'];
+var STALE='NDI · CAM-FONDO-OLD';
+var TPL=['Altar fijo','Púlpito','Coro','Sin plantilla'];
+var CROP={close:34,waist:56,full:82};
+var st={tab:'operate',w:1440,n:8,atem:true,cams:[],seq:0,sel:1,live:1,next:2,filt:'all',fading:false,pane:'in',
+  ptz:{p:0,t:0,z:1,pre:'—'},ev:'',scan:'',
+  aux:[{n:1,req:1,state:'confirmed'},{n:2,req:3,state:'pending'},{n:3,req:5,state:'unconfirmed'}]};
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function pad(n){return (n<10?'0':'')+n;}
+function gen(n){
+  st.cams=[];st.seq=0;
+  for(var i=1;i<=n;i++){
+    var miss=(n>=8&&i===6)||(n>=16&&i===13);
+    var stale=(n>=8&&i===5)||(n>=16&&i===9);
+    var unl=(n===2&&i===2)||(n>=8&&i===4)||(n>=16&&i===11);
+    var unk=(n>=8&&i===7)||(n>=16&&i===14);
+    addCam({input:miss?null:(stale?STALE:SRC[(i-1)%4]),stale:stale,linked:!unl,liveKnown:!unk,published:i%4!==0});
+  }
+  st.sel=1;st.live=1;st.next=2;st.filt='all';st.fading=false;
+}
+function addCam(o){
+  st.seq++;
+  var n=st.seq;
+  st.cams.push({id:n,name:'Virtual '+pad(n),input:o.input,stale:!!o.stale,linked:o.linked,liveKnown:o.liveKnown,published:o.published,
+    out:'CF · Virtual '+pad(n),tpl:TPL[n%4],shot:'waist',mode:'follow'});
+}
+function cam(id){for(var i=0;i<st.cams.length;i++)if(st.cams[i].id===id)return st.cams[i];return null;}
+function problem(c){if(!c.input)return 'missing';if(c.stale||c.input===STALE)return 'stale';return null;}
+function tally(c){return c.id===st.live?'live':(c.id===st.next?'next':null);}
+function event(m){st.ev=m;}
+function clampN(n){return ((n-1)%st.cams.length)+1;}
+
+function chips(c){
+  var o='',t=tally(c),p=problem(c);
+  if(t==='live')o+='<span class="chip c-live">LIVE</span>';
+  else if(t==='next')o+='<span class="chip c-next">NEXT</span>';
+  if(p==='missing')o+='<span class="chip c-miss">SIN ENTRADA</span>';
+  else if(p==='stale')o+='<span class="chip c-stale">OBSOLETA</span>';
+  if(!o)o='<span class="chip c-ok">LISTA</span>';
+  return o;
+}
+function ioMini(c){
+  var p=problem(c);
+  return '<span class="io"><span aria-hidden="true">IN'+(p?'✕':'✓')+' OUT'+(c.published?'✓':'–')+'</span><span class="vh">Input '+(p?'no disponible':'disponible')+', output NDI '+(c.published?'publicada':'sin publicar')+'</span></span>';
+}
+function counts(){
+  var k={live:0,next:0,miss:0,stale:0,ok:0};
+  st.cams.forEach(function(c){var t=tally(c),p=problem(c);if(t==='live')k.live++;if(t==='next')k.next++;if(p==='missing')k.miss++;else if(p==='stale')k.stale++;else k.ok++;});
+  return k;
+}
+function visible(){
+  return st.cams.filter(function(c){
+    if(st.filt==='issues')return !!problem(c);
+    if(st.filt==='tally')return !!tally(c);
+    return true;
+  });
+}
+
+/* ---------- OPERATE ---------- */
+function swHTML(){
+  var live=cam(st.live),next=cam(st.next),on=st.atem;
+  var dis=(!on||st.fading)?' disabled':'';
+  var h='<div class="sw">';
+  h+='<div class="src next"><span class="lbl">Next</span><b>'+(on&&next?esc(next.name):'—')+'</b><small>'+(on&&next?(problem(next)?'⚠ sin señal en Next':'preview del switcher'):'sin switcher')+'</small></div>';
+  h+='<div class="swctl"><div class="row2"><button class="btn" data-act="cut" data-fk="cut"'+dis+'>CUT</button><button class="btn" data-act="fade" data-fk="fade"'+dis+'>'+(st.fading?'FADE…':'FADE')+'</button></div><small>mock clickeable · NO es hardware</small></div>';
+  h+='<div class="src live"><span class="lbl">Live</span><b>'+(on&&live?esc(live.name):'—')+'</b><small>'+(on&&live?'program (en el aire)':'sin switcher')+'</small></div>';
+  if(!on)h+='<div class="banner"><i class="mk" style="margin-right:6px">7</i>Sin switcher: Operate sigue usando la misma lista + un editor (antes: grid de cards ≥ 420 pt que crece con cada cámara). CUT / FADE deshabilitados.</div>';
+  return h+'</div>';
+}
+function ptzHTML(){
+  var P=st.ptz;
+  var pad=[['↖','-1,1'],['↑','0,1'],['↗','1,1'],['←','-1,0'],['•','0,0'],['→','1,0'],['↙','-1,-1'],['↓','0,-1'],['↘','1,-1']];
+  var h='<div class="panel ptz"><h3><i class="mk">4</i>PTZ Altar · primero</h3>';
+  h+='<div class="padg" role="group" aria-label="Pan y tilt (mock)">'+pad.map(function(b,i){return '<button class="btn" data-act="ptz" data-v="'+b[1]+'" data-fk="ptz-'+i+'" aria-label="'+(b[0]==='•'?'Centro':'Mover '+b[0])+'">'+b[0]+'</button>';}).join('')+'</div>';
+  h+='<div class="ptzb" role="group" aria-label="Zoom (mock)"><button class="btn" data-act="zoom" data-v="-1" data-fk="zm">Zoom −</button><button class="btn" data-act="zoom" data-v="1" data-fk="zp">Zoom +</button></div>';
+  h+='<div class="ptzb" role="group" aria-label="Presets PTZ (mock)">'+[1,2,3,4].map(function(i){return '<button class="btn" data-act="pre" data-v="'+i+'" data-fk="pre-'+i+'" aria-pressed="'+(P.pre==='P'+i)+'">P'+i+'</button>';}).join('')+'</div>';
+  h+='<div class="ro">P '+P.p+'° · T '+P.t+'° · Z '+P.z.toFixed(1)+'× · preset '+P.pre+'<br>(simulado)</div></div>';
+  return h;
+}
+function legHTML(){
+  return '<div class="panel leg"><h3>Estados</h3>'+
+   '<div><span class="chip c-live">LIVE</span> en el aire (tally)</div><div><span class="chip c-next">NEXT</span> preview del switcher</div>'+
+   '<div><span class="chip c-miss">SIN ENTRADA</span> nada asignado</div><div><span class="chip c-stale">OBSOLETA</span> la fuente ya no existe</div>'+
+   '<div><span class="io">IN✓ OUT✓</span> input disponible · sale por NDI</div></div>';
+}
+function listHTML(){
+  var k=counts(),vis=visible();
+  var h='<div class="panel lp"><div class="camhead"><h3><i class="mk">1</i>Cámaras virtuales · '+st.cams.length+'</h3>';
+  h+='<div class="counts" aria-label="Conteos"><span class="chip c-ok">'+st.cams.length+' total</span><span class="chip c-live">'+k.live+' live</span><span class="chip c-next">'+k.next+' next</span><span class="chip c-miss">'+k.miss+' sin entrada</span><span class="chip c-stale">'+k.stale+' obsoleta'+(k.stale===1?'':'s')+'</span><span class="chip c-ok">'+k.ok+' con input</span></div>';
+  h+='<div class="filters" role="group" aria-label="Filtro de lista">'+[['all','Todas'],['issues','Con problema'],['tally','Live / Next']].map(function(f){return '<button class="btn sm" data-act="filt" data-v="'+f[0]+'" data-fk="f-'+f[0]+'" aria-pressed="'+(st.filt===f[0])+'">'+f[1]+'</button>';}).join('')+'<span class="legl" style="align-self:center">mostrando '+vis.length+' de '+st.cams.length+'</span></div></div>';
+  h+='<ul class="camlist" data-sc="oplist" aria-label="Lista de cámaras virtuales (scroll interno)">';
+  vis.forEach(function(c){
+    var t=tally(c);
+    h+='<li><button class="row" data-act="sel" data-v="'+c.id+'" data-fk="row-'+c.id+'"'+(c.id===st.sel?' aria-current="true"':'')+'><span class="dot '+(t==='live'?'d-live':(t==='next'?'d-next':''))+'" aria-hidden="true"></span><span class="nm" title="'+esc(c.name)+'">'+esc(c.name)+'</span>'+ioMini(c)+'<span class="chs">'+chips(c)+'</span></button></li>';
+  });
+  if(!vis.length)h+='<li class="legl" style="padding:8px">Ninguna cámara coincide con el filtro.</li>';
+  return h+'</ul></div>';
+}
+function edHTML(){
+  var c=cam(st.sel);
+  if(!c)return '<div class="panel ep"><h3><i class="mk">2</i>Editor activo</h3><p class="hint">Sin cámara seleccionada.</p></div>';
+  var p=problem(c),t=tally(c),dis=p?' disabled':'';
+  var pv='<div class="pv '+(t||'')+'">'+(p?'<div class="ov">SIN SEÑAL<br>'+(p==='missing'?'no hay entrada asignada':'la entrada configurada ya no existe')+'</div>':'<div class="crop" style="width:'+(c.mode==='wide'?96:CROP[c.shot])+'%;height:'+(c.mode==='wide'?96:CROP[c.shot])+'%"></div>')+
+    '<span class="tg">'+chips(c)+'</span><span class="cap">preview simulado · crop azul = lo que sale por NDI</span></div>';
+  var h='<div class="panel ep"><h3><i class="mk">2</i>Editor activo · 1 de '+st.cams.length+' · '+esc(c.name)+'</h3><div class="edb"><div>'+pv+'</div><div class="dl" style="display:grid;gap:8px">';
+  h+='<dl class="dl"><div><dt>Input · entra a la app</dt><dd>'+(c.input?esc(c.input):'— sin asignar —')+' '+(p?'<span class="chip '+(p==='missing'?'c-miss':'c-stale')+'">'+(p==='missing'?'sin asignar':'no disponible')+'</span>':'<span class="chip c-ok">disponible</span>')+'</dd></div>';
+  h+='<div><dt>Output · sale por NDI</dt><dd>'+esc(c.out)+' <span class="chip '+(c.published?'c-info':'c-ok')+'">'+(c.published?'publicada':'sin publicar')+'</span></dd></div></dl>';
+  h+='<div class="ctl" role="group" aria-label="Shot"><span class="l">Shot</span>'+[['close','Close'],['waist','Waist'],['full','Full']].map(function(s){return '<button class="btn sm" data-act="shot" data-v="'+s[0]+'" data-fk="sh-'+s[0]+'" aria-pressed="'+(c.mode==='follow'&&c.shot===s[0])+'"'+dis+'>'+s[1]+'</button>';}).join('')+'</div>';
+  h+='<div class="ctl" role="group" aria-label="Modo"><span class="l">Modo</span>'+[['follow','Follow'],['wide','Wide'],['hold','Hold']].map(function(s){return '<button class="btn sm" data-act="mode" data-v="'+s[0]+'" data-fk="md-'+s[0]+'" aria-pressed="'+(c.mode===s[0])+'"'+dis+'>'+s[1]+'</button>';}).join('')+'</div>';
+  if(p)h+='<p class="hint">⚠ Controles bloqueados: sin señal. <button class="btn sm" data-act="gosetup" data-fk="gos">Reasignar en Setup</button></p>';
+  return h+'</div></div></div>';
+}
+function opHTML(){
+  return '<div class="op">'+'<div class="sw-wrap" style="grid-area:sw"><span class="vh">Next y Live</span>'+swHTML()+'</div>'+
+    '<div class="side">'+ptzHTML()+legHTML()+'</div>'+listHTML()+edHTML()+'</div>';
+}
+
+/* ---------- SETUP ---------- */
+function glyphs(c){
+  var p=problem(c),a=st.atem;
+  function g(ok,l,t){return '<span class="g '+(ok?'ok':'no')+'" title="'+t+'"><span aria-hidden="true">'+l+(ok?'✓':'✕')+'</span><span class="vh">'+t+'</span></span>';}
+  return g(a,'A','ATEM '+(a?'conectado':'no conectado'))+g(!p,'F','Fuente '+(p?'no disponible':'disponible'))+g(!p,'S','Señal de preview '+(p?'ausente':'presente'));
+}
+function setupHTML(){
+  var c=cam(st.sel);
+  var h='<div class="setup">';
+  h+='<div class="panel opts"><h3><i class="mk">2</i>Opciones de la app</h3><div class="btns">'+
+    '<button class="btn" data-act="addcam" data-fk="add">+ Add a virtual camera</button>'+
+    '<button class="btn" data-act="refresh" data-fk="refresh">↻ Refresh devices</button>'+
+    '<button class="btn" data-act="login" data-fk="login">Open Login Items</button>'+
+    '<button class="btn" data-act="newkey" data-fk="newkey">New key</button></div>'+
+    '<span class="legl">Siempre visibles: no dependen de cuántas cámaras haya ('+st.cams.length+').</span>'+
+    '<code>http://&lt;host&gt;:&lt;puerto&gt;/camera/&lt;nombre&gt;/follow?key=&lt;key&gt;</code></div>';
+  h+='<div class="panel scl"><h3><i class="mk">1</i>Fuentes · '+st.cams.length+'</h3><span class="legl"><b>A</b> ATEM conectado · <b>F</b> fuente disponible · <b>S</b> señal de preview</span>';
+  h+='<ul class="camlist" data-sc="setlist" aria-label="Lista de cámaras en Setup (scroll interno)">';
+  st.cams.forEach(function(x){
+    var p=problem(x);
+    h+='<li><button class="row" data-act="sel" data-v="'+x.id+'" data-fk="srow-'+x.id+'"'+(x.id===st.sel?' aria-current="true"':'')+'><span class="dot" aria-hidden="true"></span><span class="nm" title="'+esc(x.name)+'">'+esc(x.name)+'</span><span class="chs">'+glyphs(x)+'</span><span class="chs">'+(p==='stale'?'<span class="chip c-stale">OBSOLETA</span>':(p==='missing'?'<span class="chip c-miss">SIN ENTRADA</span>':''))+'</span></button></li>';
+  });
+  h+='</ul></div>';
+  if(!c){return h+'</div>';}
+  var p=problem(c),pub=st.cams.filter(function(x){return x.published;}).length;
+  h+='<div class="panel cfg"><h3><i class="mk">5</i>Configuración · '+esc(c.name)+'</h3>';
+  h+='<div class="trio"><div><span>Switcher ATEM</span>'+(st.atem?'Conectado':'No conectado')+'</div><div><span>Fuente</span>'+(p==='missing'?'Sin asignar':(p==='stale'?'No disponible':'Disponible'))+'</div><div><span>Señal de preview</span>'+(p?'Sin señal':'Con señal')+'</div></div>';
+  if(p==='stale')h+='<p class="alert"><i class="mk" style="margin-right:6px">4</i><b>Entrada configurada obsoleta:</b> “'+esc(STALE)+'” ya no aparece entre las fuentes. Elegí otra abajo.</p>';
+  if(p==='missing')h+='<p class="alert" style="border-color:var(--warn)">Sin entrada asignada: elegí una fuente en Virtual input.</p>';
+  h+='<div class="seg tl" role="tablist" aria-label="Sección de configuración"><button role="tab" id="pn-in" data-act="pane" data-v="in" data-fk="pn-in" aria-selected="'+(st.pane==='in')+'" tabindex="'+(st.pane==='in'?0:-1)+'">Plantillas · Virtual input</button><button role="tab" id="pn-out" data-act="pane" data-v="out" data-fk="pn-out" aria-selected="'+(st.pane==='out')+'" tabindex="'+(st.pane==='out'?0:-1)+'">NDI output · subset</button></div>';
+  h+='<div role="tabpanel" aria-labelledby="pn-'+st.pane+'" style="display:grid;gap:8px">';
+  var nameField='<div class="f"><label for="cname">Nombre de la cámara</label><input type="text" id="cname" value="'+esc(c.name)+'" data-chg="cname" data-fk="cname"></div>';
+  if(st.pane==='in'){
+    h+=nameField+'<div class="f"><label for="tpl">Plantilla</label><select id="tpl" data-chg="tpl" data-fk="tpl">'+TPL.map(function(t){return '<option'+(c.tpl===t?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select></div>';
+    h+='<div class="f"><label for="src">Virtual input (fuente · lo que entra)</label><select id="src" data-chg="src" data-fk="src"><option value=""'+(!c.input?' selected':'')+'>— sin entrada —</option>'+SRC.map(function(s){return '<option'+(c.input===s?' selected':'')+'>'+esc(s)+'</option>';}).join('')+(p==='stale'?'<option value="__stale" selected>'+esc(STALE)+' (no disponible)</option>':'')+'</select></div>';
+  }else{
+    h+='<div class="f"><label for="oname">NDI output (lo que sale)</label><input type="text" id="oname" value="'+esc(c.out)+'" data-chg="oname" data-fk="oname"></div>';
+    h+='<label class="f" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-chg="pub" data-v="'+c.id+'" data-fk="pub"'+(c.published?' checked':'')+'> Publicar esta cámara por NDI</label>';
+    h+='<div class="ph">Subconjunto publicado: '+pub+' de '+st.cams.length+' <button class="btn sm" data-act="pubok" data-fk="pubok">Solo con input</button><button class="btn sm" data-act="puball" data-fk="puball">Todas</button></div>';
+    h+='<div class="subset" data-sc="subset" role="group" aria-label="Subconjunto NDI">'+st.cams.map(function(x){return '<label><input type="checkbox" data-chg="pubn" data-v="'+x.id+'" data-fk="pn'+x.id+'"'+(x.published?' checked':'')+'>'+pad(x.id)+(problem(x)?' ⚠':'')+'</label>';}).join('')+'</div>';
+  }
+  return h+'</div></div></div>';
+}
+
+/* ---------- SAFETY ---------- */
+function excluded(c){return !c.linked?'sin vincular':(!c.liveKnown?'live desconocido':null);}
+function safetyHTML(){
+  var inc=[],exc=[];
+  st.cams.forEach(function(c){var r=excluded(c);if(r)exc.push([c,r]);else inc.push(c);});
+  var h='<div class="safe">';
+  h+='<div class="panel scan"><h3><i class="mk">1</i>Stage Scan</h3><p style="margin:0;font-size:12px;color:var(--mu)">Recorre solo cámaras vinculadas y con estado live conocido. Conjunto afectado visible <b>antes</b> de ejecutar.</p>';
+  h+='<div class="counts"><span class="chip c-next">'+inc.length+' se moverán</span><span class="chip '+(exc.length?'c-unk':'c-ok')+'">'+exc.length+' excluidas</span></div>';
+  h+='<div class="ph">Afectadas ('+inc.length+')</div><div class="pl" data-sc="scaninc">'+(inc.map(function(c){return '<span class="chip c-ok">'+esc(c.name)+'</span>';}).join('')||'<span class="legl">Ninguna</span>')+'</div>';
+  h+='<div class="ph">Excluidas ('+exc.length+')</div><ul class="exl" data-sc="scanexc">'+(exc.map(function(e){return '<li><b>'+esc(e[0].name)+'</b><span class="chip c-unk">'+e[1]+'</span><span class="legl">no se mueve</span></li>';}).join('')||'<li>Ninguna excluida.</li>')+'</ul>';
+  h+='<div><button class="btn" data-act="scan" data-fk="scan">Ejecutar Stage Scan (simulado)</button></div>'+(st.scan?'<p class="hint" style="margin:0">'+esc(st.scan)+'</p>':'')+'</div>';
+
+  h+='<div class="panel"><h3><i class="mk">2</i>AUX Routing</h3><p style="margin:0;font-size:12px;color:var(--mu)">“Confirmado” solo después de que el switcher informa su estado.</p>';
+  st.aux.forEach(function(a){
+    var t=cam(clampN(a.req)),sel='<select aria-label="Cámara para AUX '+a.n+'" data-chg="auxsel" data-v="'+a.n+'" data-fk="auxs'+a.n+'">'+st.cams.map(function(c){return '<option value="'+c.id+'"'+(c.id===clampN(a.req)?' selected':'')+'>'+esc(c.name)+'</option>';}).join('')+'</select>';
+    var chip=a.state==='confirmed'?'<span class="chip c-next">CONFIRMADO</span>':(a.state==='pending'?'<span class="chip c-info">PENDIENTE</span>':'<span class="chip c-unk">SIN CONFIRMAR</span>');
+    var line=a.state==='confirmed'?'El switcher informó AUX '+a.n+' = '+esc(t.name)+'.':(a.state==='pending'?'Solicitado '+esc(t.name)+'. Esperando estado del switcher.':'No llegó estado del switcher para '+esc(t.name)+'. El ruteo real es desconocido.');
+    var sim=a.state==='pending'?' <button class="btn sm" data-act="auxok" data-v="'+a.n+'" data-fk="auxok'+a.n+'"'+(st.atem?'':' disabled')+'>Simular: switcher confirma</button><button class="btn sm" data-act="auxto" data-v="'+a.n+'" data-fk="auxto'+a.n+'">Simular: sin respuesta</button>':'';
+    h+='<div class="auxr"><div class="l1"><b>AUX '+a.n+'</b>'+sel+'<button class="btn sm" data-act="auxsend" data-v="'+a.n+'" data-fk="auxsend'+a.n+'">Enviar</button>'+chip+'</div><div class="l2">'+line+sim+'</div></div>';
+  });
+  h+='</div>';
+
+  var on=st.atem;
+  h+='<div class="panel"><h3><i class="mk">3</i>Status</h3>';
+  h+=stt('Recording',on,'Grabando','Grabando · 00:42:10 confirmado por el switcher.','Sin confirmar','Último estado conocido: grabando (hace 12 s). Sin ATEM no se puede confirmar: NO significa detenido.');
+  h+=stt('Streaming',on,'Detenido','Detenido, confirmado por el switcher.','Sin confirmar','Último estado conocido: detenido (hace 12 s). Sin ATEM no se puede confirmar: NO significa detenido.');
+  h+='<div class="ph">Etiquetas operativas</div><div class="ba"><div class="bef"><b>Antes</b><span>Streaming sin confirm…</span><span>Recording: último dato ha…</span></div><div><b>Ahora</b><br>Streaming sin confirmar<br>Recording: último dato hace 12 s (se parte en líneas, nunca se corta)</div></div></div>';
+  return h+'</div>';
+}
+function stt(name,on,okChip,okTxt,uncChip,uncTxt){
+  return '<div class="stt'+(on?'':' unc')+'"><div class="t">'+name+' <span class="chip '+(on?(okChip==='Grabando'?'c-live':'c-ok'):'c-unk')+'">'+(on?okChip.toUpperCase():uncChip.toUpperCase())+'</span></div><p>'+(on?okTxt:uncTxt)+'</p></div>';
+}
+
+/* ---------- NOTES ---------- */
+var NOTES={
+ operate:['Operate · cambios',[
+  [1,'chg','CAMBIA','Lista vertical compacta y acotada, con scroll interno. Hoy: una tira horizontal ancha (VirtualOperatorStrip.swift:19–28) o, sin switcher, grid de cards ≥ 420 pt que crece con cada cámara.'],
+  [2,'new','NUEVO','Un solo preview/editor activo: la cámara elegida. El resto son filas, no previews apilados.'],
+  [3,'chg','SIN CAMBIO','Next / Live y CUT / FADE se conservan (aquí mock clickeable, no hardware).'],
+  [4,'chg','CAMBIA','PTZ primero: columna izquierda o franja superior, antes de las virtuales.'],
+  [5,'new','NUEVO','Conteos visibles, filtro y estados explícitos: LIVE, NEXT, LISTA, SIN ENTRADA, OBSOLETA; IN vs OUT por fila.'],
+  [6,'fix','ARREGLA','Reflow por ancho: 3 columnas → lista | editor → una columna. Nunca scroll horizontal en la raíz.'],
+  [7,'chg','CAMBIA','Sin ATEM: misma lista + editor, CUT / FADE deshabilitados (probá “Desconectado”).']]],
+ setup:['Setup · cambios',[
+  [1,'chg','CAMBIA','Lista compacta + una sola configuración. Hoy el split exige ≥ 640 + 380 pt + spacing y, si no entra, cae a una columna de cards expandidas (VirtualCamerasSetup.swift:13–47).'],
+  [2,'new','NUEVO','Opciones de la app (Add a virtual camera, Refresh devices, Open Login Items, New key) siempre accesibles, sin depender de la cantidad de cámaras.'],
+  [3,'new','NUEVO','Estado por fuente en tres niveles: A ATEM conectado · F fuente disponible · S señal de preview.'],
+  [4,'new','NUEVO','Entrada configurada obsoleta marcada OBSOLETA con aviso y selector para reasignar (probá Virtual 05).'],
+  [5,'chg','CAMBIA','Dos paneles: Plantillas · Virtual input (entrada) y NDI output · subset (salida).']]],
+ safety:['Safety · cambios',[
+  [1,'new','NUEVO','Stage Scan excluye cámaras sin vincular o con live desconocido y muestra el conjunto afectado antes de ejecutar.'],
+  [2,'new','NUEVO','AUX Routing solo dice Confirmado tras el estado del switcher; Pendiente y Sin confirmar son estados propios.'],
+  [3,'fix','ARREGLA','Rec/Stream sin confirmar ≠ detenido. Etiquetas operativas con wrap, sin “…”.'],
+  [0,'chg','ABIERTA','Sin especificar: ¿Stage Scan omite también cámaras live conocidas? ¿Qué pasa con ATEM desconectado?']]]
+};
+function notesHTML(){
+  var n=NOTES[st.tab];
+  document.getElementById('nt-h').textContent=n[0];
+  document.getElementById('nt').innerHTML=n[1].map(function(x){
+    return '<li>'+(x[0]?'<i class="mk">'+x[0]+'</i>':'<i class="mk" style="background:var(--warn)">?</i>')+'<span><span class="tag t-'+x[1]+'">'+x[2]+'</span>'+esc(x[3])+'</span></li>';
+  }).join('');
+  var cur=st.cams.length*300,prop=520,mx=Math.max(cur,prop);
+  document.getElementById('meter').innerHTML='<h3>Recorrido vertical hasta la última cámara</h3>'+
+    '<div>Hoy · cards expandidas en columna: ~'+cur+' pt</div><div class="bar" style="width:'+Math.round(cur/mx*100)+'%"></div>'+
+    '<div>Propuesto · lista acotada + 1 editor: ~'+prop+' pt fijos</div><div class="bar good" style="width:'+Math.round(prop/mx*100)+'%"></div>'+
+    '<div class="legl">Estimación del wireframe: supone card ≈ 300 pt y lista ≤ 260 pt + editor ≈ 260 pt. No es una medición.</div>';
+}
+
+/* ---------- RENDER ---------- */
+function render(){
+  var win=document.getElementById('win');
+  var fk=document.activeElement&&document.activeElement.getAttribute?document.activeElement.getAttribute('data-fk'):null;
+  var sc={};Array.prototype.forEach.call(win.querySelectorAll('[data-sc]'),function(e){sc[e.getAttribute('data-sc')]=e.scrollTop;});
+  var cs=win.querySelector('.content'),cst=cs?cs.scrollTop:0;
+  win.setAttribute('data-w',String(st.w));win.setAttribute('data-tab',st.tab);win.setAttribute('aria-labelledby','t-'+st.tab);
+  var on=st.atem;
+  var body=st.tab==='operate'?opHTML():(st.tab==='setup'?setupHTML():safetyHTML());
+  win.innerHTML='<div class="tb"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><b>Cámaras US</b><span class="chip '+(on?'c-next':'c-unk')+'">ATEM '+(on?'conectado':'desconectado')+'</span><span class="sp"></span><span class="legl">'+(st.tab==='operate'?'Operate':(st.tab==='setup'?'Setup':'Safety'))+' · '+st.w+' pt · '+st.cams.length+' cámaras</span></div><div class="content">'+body+'</div>';
+  Array.prototype.forEach.call(win.querySelectorAll('[data-sc]'),function(e){var k=e.getAttribute('data-sc');if(sc[k])e.scrollTop=sc[k];});
+  var ncs=win.querySelector('.content');if(ncs)ncs.scrollTop=cst;
+  /* controls */
+  Array.prototype.forEach.call(document.querySelectorAll('.controls [data-act]'),function(b){
+    var a=b.getAttribute('data-act'),v=b.getAttribute('data-v'),p=false;
+    if(a==='tab'){b.setAttribute('aria-selected',String(st.tab===v));b.tabIndex=st.tab===v?0:-1;return;}
+    if(a==='width')p=st.w===+v;else if(a==='cams')p=st.cams.length===+v;else if(a==='atem')p=(v==='on')===st.atem;
+    b.setAttribute('aria-pressed',String(p));
+  });
+  var wl=document.getElementById('wl');
+  wl.innerHTML='<b style="color:var(--tx)">Ancho simulado: '+st.w+' pt</b>'+(st.w===1440?'<span class="chip c-ok">referencia</span>':(st.w===1100?'<span class="chip c-miss">estrés · no verificado</span>':'<span class="chip c-stale">objetivo futuro · NO soportado hoy</span>'))+'<i class="mk" style="width:auto;padding:0 6px;border-radius:10px">6</i><span>'+(st.w===1440?'3 columnas':(st.w===1100?'PTZ en franja · lista | editor':'una columna · lista acotada'))+'</span>';
+  document.getElementById('ev').textContent=st.ev?('Simulado: '+st.ev):'Sin eventos todavía (todo simulado).';
+  notesHTML();
+  if(fk){var el=win.querySelector('[data-fk="'+fk+'"]')||document.querySelector('[data-fk="'+fk+'"]');if(el&&el!==document.activeElement)el.focus();}
+}
+
+/* ---------- ACTIONS ---------- */
+function swap(){var l=st.live;st.live=st.next;st.next=l;}
+function act(name,v,el){
+  var c=cam(st.sel);
+  switch(name){
+  case 'tab':st.tab=v;break;
+  case 'width':st.w=+v;break;
+  case 'cams':gen(+v);event('lista regenerada con '+v+' cámaras');break;
+  case 'atem':st.atem=(v==='on');event('ATEM '+(st.atem?'conectado':'desconectado'));break;
+  case 'sel':st.sel=+v;break;
+  case 'filt':st.filt=v;break;
+  case 'cut':if(!st.atem||st.fading)return;swap();event('CUT · Live ahora '+cam(st.live).name+' (no se envió nada)');break;
+  case 'fade':if(!st.atem||st.fading)return;st.fading=true;event('FADE en curso…');
+    setTimeout(function(){swap();st.fading=false;event('FADE listo · Live ahora '+cam(st.live).name);render();},700);break;
+  case 'ptz':var d=v.split(',');st.ptz.p=Math.max(-170,Math.min(170,st.ptz.p+(+d[0])*10));st.ptz.t=Math.max(-30,Math.min(90,st.ptz.t+(+d[1])*5));if(v==='0,0'){st.ptz.p=0;st.ptz.t=0;}st.ptz.pre='—';event('PTZ mock P '+st.ptz.p+'° T '+st.ptz.t+'°');break;
+  case 'zoom':st.ptz.z=Math.max(1,Math.min(8,st.ptz.z+(+v)*0.5));event('Zoom mock '+st.ptz.z.toFixed(1)+'×');break;
+  case 'pre':st.ptz.pre='P'+v;event('Preset P'+v+' (mock)');break;
+  case 'shot':if(c&&!problem(c)){c.shot=v;c.mode='follow';}break;
+  case 'mode':if(c&&!problem(c))c.mode=v;break;
+  case 'gosetup':st.tab='setup';break;
+  case 'pane':st.pane=v;break;
+  case 'addcam':if(st.cams.length>=32){event('límite del wireframe: 32');break;}addCam({input:null,stale:false,linked:false,liveKnown:true,published:false});st.sel=st.seq;event('cámara '+pad(st.seq)+' agregada sin entrada');break;
+  case 'refresh':event('dispositivos refrescados');break;
+  case 'login':event('abriría Login Items del sistema (no se abre)');break;
+  case 'newkey':event('clave nueva generada (ficticia)');break;
+  case 'pubok':st.cams.forEach(function(x){x.published=!problem(x);});event('subconjunto: solo cámaras con input');break;
+  case 'puball':st.cams.forEach(function(x){x.published=true;});event('subconjunto: todas');break;
+  case 'scan':var inc=st.cams.filter(function(x){return !excluded(x);}).length;st.scan='Stage Scan simulado: se moverían '+inc+', se omitirían '+(st.cams.length-inc)+'. No se movió nada.';event('Stage Scan simulado');break;
+  case 'auxsend':st.aux.forEach(function(a){if(a.n===+v){a.state='pending';event('AUX '+a.n+' pendiente: falta estado del switcher');}});break;
+  case 'auxok':st.aux.forEach(function(a){if(a.n===+v&&st.atem){a.state='confirmed';event('AUX '+a.n+' confirmado por estado del switcher');}});break;
+  case 'auxto':st.aux.forEach(function(a){if(a.n===+v){a.state='unconfirmed';event('AUX '+a.n+' sin confirmar (sin respuesta)');}});break;
+  default:return;
+  }
+  render();
+}
+function chg(name,v,el){
+  var c=cam(st.sel);
+  switch(name){
+  case 'cname':if(c){c.name=el.value.trim()||c.name;event('nombre actualizado');}break;
+  case 'oname':if(c){c.out=el.value.trim()||c.out;event('output NDI renombrado');}break;
+  case 'tpl':if(c)c.tpl=el.value;break;
+  case 'src':if(c){if(el.value==='__stale')return;c.input=el.value||null;c.stale=false;event(c.name+' → '+(c.input||'sin entrada'));}break;
+  case 'pub':if(c)c.published=el.checked;break;
+  case 'pubn':var x=cam(+v);if(x)x.published=el.checked;break;
+  case 'auxsel':st.aux.forEach(function(a){if(a.n===+v){a.req=+el.value;a.state='pending';event('AUX '+a.n+' pendiente: falta estado del switcher');}});break;
+  default:return;
+  }
+  render();
+}
+var board=document.getElementById('board');
+board.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-act]'):null;
+  if(!b||b.disabled)return;
+  act(b.getAttribute('data-act'),b.getAttribute('data-v'),b);
+});
+board.addEventListener('change',function(e){
+  var el=e.target;if(!el.getAttribute||!el.getAttribute('data-chg'))return;
+  chg(el.getAttribute('data-chg'),el.getAttribute('data-v'),el);
+});
+board.addEventListener('keydown',function(e){
+  var k=e.key,t=e.target;
+  if(!t.closest)return;
+  var tl=t.closest('.tl');
+  if(tl&&t.getAttribute('role')==='tab'&&(k==='ArrowRight'||k==='ArrowLeft')){
+    var tabs=Array.prototype.slice.call(tl.querySelectorAll('[role=tab]')),i=tabs.indexOf(t);
+    var nx=tabs[(i+(k==='ArrowRight'?1:tabs.length-1))%tabs.length];
+    e.preventDefault();act(nx.getAttribute('data-act'),nx.getAttribute('data-v'),nx);
+    var f=document.querySelector('[data-fk="'+nx.getAttribute('data-fk')+'"]');if(f)f.focus();
+    return;
+  }
+  var list=t.closest('.camlist');
+  if(list&&t.classList.contains('row')&&(k==='ArrowDown'||k==='ArrowUp')){
+    var rows=Array.prototype.slice.call(list.querySelectorAll('.row')),j=rows.indexOf(t);
+    var r=rows[j+(k==='ArrowDown'?1:-1)];
+    if(r){e.preventDefault();act('sel',r.getAttribute('data-v'),r);var g=document.querySelector('[data-fk="'+r.getAttribute('data-fk')+'"]');if(g)g.focus();}
+  }
+});
+gen(8);
+render();
+})();
+</script>
+</body>
+</html>

@@ -5,3 +5,4 @@ Cámaras US.app/
 *.xcodeproj/
 .DS_Store
 __pycache__/
+.atl/

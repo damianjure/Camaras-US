@@ -1,0 +1,20 @@
+{
+  "title": "Cámaras US · Operate / Setup / Safety responsive (wireframe)",
+  "brief": "Wireframe interactivo de baja fidelidad con datos simulados: lista de cámaras virtuales acotada con un solo editor activo, Setup con lista compacta y una configuración, y Safety con Stage Scan, AUX Routing y Status. Presets de ancho 1440 / 1100 / 900 pt (900 es un objetivo futuro, no soportado hoy) y 2 / 8 / 16 cámaras. No modifica Swift ni está verificado de forma nativa.",
+  "artboards": [
+    {
+      "file": "01-operator-workflow.html",
+      "title": "Flujo operador unificado (Operate / Setup / Safety)",
+      "tradeoff": "Una lista vertical acotada con scroll interno y un único editor activo reducen el recorrido con muchas cámaras, a cambio de mostrar un solo preview a la vez y de depender de un scroll interno.",
+      "width": 1440,
+      "height": 980
+    },
+    {
+      "file": "02-template-editor.html",
+      "title": "Editor de plantillas libre",
+      "tradeoff": "La barra y las esquinas editan el recuadro; arrastrar adentro conserva el encuadre. Un solo inspector libera espacio para el preview.",
+      "width": 1440,
+      "height": 980
+    }
+  ]
+}
