@@ -162,9 +162,9 @@ final class StageScan: ObservableObject {
 
         var found: [Person] = []
         for c in cameras ?? booth.ptz.cameras {
-            if let why = blocked(c) { notes.append("\(c.name) was left out: \(why)."); continue }
+            if let why = blocked(c) { notes.append(tr("\(c.name) was left out: \(why).", es: "\(c.name) quedó afuera: \(why).")); continue }
             progress = "\(c.name): going wide"
-            guard let start = await CanonState.read(c) else { notes.append("\(c.name) was left out: it didn't answer."); continue }
+            guard let start = await CanonState.read(c) else { notes.append(tr("\(c.name) was left out: it didn't answer.", es: "\(c.name) quedó afuera: no respondió.")); continue }
 
             let named = c.shots.first { $0.kind == .position && ["stage", "wide"].contains($0.name.lowercased()) }
             let wide = named?.position ?? PTZPosition(pan: start.position.pan, tilt: start.position.tilt,
@@ -181,7 +181,7 @@ final class StageScan: ObservableObject {
                 picture = img
                 seen = await Task.detached(priority: .userInitiated) { AutoTracker.detect(img) }.value
             } else {
-                notes.append("\(c.name): no picture came in, so no one was found on it.")
+                notes.append(tr("\(c.name): no picture came in, so no one was found on it.", es: "\(c.name): no llegó imagen, así que no se encontró a nadie."))
             }
             let view = (await CanonState.read(c) ?? there ?? start)
 
@@ -194,13 +194,13 @@ final class StageScan: ObservableObject {
                 found.append(Person(id: found.count + 1, camera: c.id, cameraName: c.name, thumb: picture.flatMap { Self.thumb($0, p.box) },
                                     shot: shot, rough: p.scale == nil, look: p.appearance, group: -1))
             }
-            if picture != nil, seen.isEmpty { notes.append("\(c.name) saw no one in its wide shot.") }
+            if picture != nil, seen.isEmpty { notes.append(tr("\(c.name) saw no one in its wide shot.", es: "\(c.name) no vio a nadie en su plano general.")) }
 
             // Back to where it was, unless it went Live in the meantime: nothing moves on Live.
             if blocked(c) == nil {
                 booth.ptz.go(to: PTZShot(name: "", start.position), camera: c.id)
             } else {
-                notes.append("\(c.name) was left on its wide shot because it's now in use.")
+                notes.append(tr("\(c.name) was left on its wide shot because it's now in use.", es: "\(c.name) quedó en su plano general porque ahora está en uso."))
             }
         }
         people = Self.grouped(found)
@@ -274,11 +274,11 @@ final class StageScan: ObservableObject {
                 guard !name.isEmpty else { continue }
                 if let look = p.look { cast[name, default: []].append(look) }
                 guard names.insert(name.lowercased()).inserted else {
-                    said.append("\(p.cameraName) saw two people labelled \(name); only the first got a shot.")
+                    said.append(tr("\(p.cameraName) saw two people labelled \(name); only the first got a shot.", es: "\(p.cameraName) vio a dos personas llamadas \(name); solo la primera tiene toma."))
                     continue
                 }
                 if shots.contains(where: { $0.kind == .position && $0.name.lowercased() == name.lowercased() }) {
-                    said.append("\(p.cameraName) already has your own shot called \(name), so it was kept.")
+                    said.append(tr("\(p.cameraName) already has your own shot called \(name), so it was kept.", es: "\(p.cameraName) ya tiene una toma tuya llamada \(name), así que se mantuvo."))
                     continue
                 }
                 var shot = PTZShot(name: name, p.shot)
@@ -289,7 +289,9 @@ final class StageScan: ObservableObject {
             if ptz.cameras[ci].shots != shots { ptz.cameras[ci].shots = shots }
         }
         StageCast.shared.set(cast)
-        said.insert("Saved \(saved) shot\(saved == 1 ? "" : "s") for \(cast.count) \(cast.count == 1 ? "person" : "people").", at: 0)
+        let shots = saved == 1 ? tr("1 shot", es: "1 toma") : tr("\(saved) shots", es: "\(saved) tomas")
+        let people = cast.count == 1 ? tr("1 person", es: "1 persona") : tr("\(cast.count) people", es: "\(cast.count) personas")
+        said.insert(tr("Saved \(shots) for \(people).", es: "Se guardaron \(shots) para \(people)."), at: 0)
         return said
     }
 

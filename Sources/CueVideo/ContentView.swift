@@ -62,14 +62,14 @@ struct TopBar: View {
             LinkPill()
             let down = ptz.cameras.filter { !$0.host.isEmpty && !ptz.online.contains($0.id) }
             let waiting = ptz.cameras.filter { ptz.online.contains($0.id) && !ptz.hasControl($0) }
-            let problem = (down.isEmpty ? [] : ["\(down.map(\.name).joined(separator: ", ")) not answering"])
-                + (waiting.isEmpty ? [] : ["\(waiting.map(\.name).joined(separator: ", ")) waiting for control"])
+            let problem = (down.isEmpty ? [] : [tr("\(down.map(\.name).joined(separator: ", ")) not answering", es: "\(down.map(\.name).joined(separator: ", ")) no responde")])
+                + (waiting.isEmpty ? [] : [tr("\(waiting.map(\.name).joined(separator: ", ")) waiting for control", es: "\(waiting.map(\.name).joined(separator: ", ")) esperando el control")])
             if !problem.isEmpty {
                 Text(problem.joined(separator: " · ")).font(.sans(12, .semibold)).foregroundStyle(T.warning).lineLimit(1)
                     .help(tr("Canon cameras take commands from one controller at a time. A logged-in session, like the camera's own web page, outranks Cámaras US.", es: "Las cámaras Canon aceptan comandos de un solo controlador a la vez. Una sesión abierta, como la página web de la propia cámara, tiene prioridad sobre Cámaras US."))
             }
             if atem.state.ftbBlack[booth.me] ?? false {
-                Text("Faded to black").font(.sans(12, .bold)).foregroundStyle(T.warning).lineLimit(1)
+                Text(tr("Faded to black", es: "Fundido a negro")).font(.sans(12, .bold)).foregroundStyle(T.warning).lineLimit(1)
             }
             Spacer(minLength: T.s2)
             TopMonitors()
@@ -197,10 +197,10 @@ struct LinkPill: View {
     var body: some View {
         let (text, color): (String, Color) = {
             switch atem.link {
-            case .online: return ("Online", T.success)
-            case .connecting: return ("Connecting", T.warning)
-            case .offline: return ("Offline", T.danger)
-            case .idle: return ("Not set up", T.inkSubtle)
+            case .online: return (tr("Online", es: "Conectado"), T.success)
+            case .connecting: return (tr("Connecting", es: "Conectando"), T.warning)
+            case .offline: return (tr("Offline", es: "Sin conexión"), T.danger)
+            case .idle: return (tr("Not set up", es: "Sin configurar"), T.inkSubtle)
             }
         }()
         Badge(text: text, tone: color == T.success ? .success : (color == T.warning ? .warning : (color == T.danger ? .danger : .neutral)), dot: true)
@@ -241,9 +241,9 @@ struct ConnectView: View {
 
     private var status: (text: String, color: Color) {
         switch atem.link {
-        case .connecting: return ("Connecting to \(atem.host)…", T.warning)
+        case .connecting: return (tr("Connecting to \(atem.host)…", es: "Conectando a \(atem.host)…"), T.warning)
         case .offline(let why): return (why, T.danger)
-        default: return ("Not connected", T.inkSubtle)
+        default: return (tr("Not connected", es: "Sin conectar"), T.inkSubtle)
         }
     }
 
@@ -259,7 +259,7 @@ struct ConnectView: View {
                 ScrollView { VirtualOperatorStrip(large: true) }
             } else {
                 VStack(spacing: T.s2) {
-                    Text("No virtual cameras yet").font(.sans(16, .semibold))
+                    Text(tr("No virtual cameras yet", es: "Todavía no hay cámaras virtuales")).font(.sans(16, .semibold))
                     Text(tr("Add one in Setup > Virtual cameras to follow a person with a fixed camera and send it out over NDI.", es: "Agregá una en Setup > Virtual cameras para seguir a una persona con una cámara fija y enviarla por NDI."))
                         .font(.sans(13)).foregroundStyle(T.inkMuted).multilineTextAlignment(.center)
                 }
@@ -290,7 +290,7 @@ struct ConnectView: View {
                 Text(tr("Cámaras US talks to the switcher directly over your network. No Blackmagic software needed. Find the switcher's IP address in ATEM Setup under Network.", es: "Cámaras US habla con el switcher directamente por tu red. No hace falta software de Blackmagic. La dirección IP del switcher está en ATEM Setup, en Network."))
                     .font(.sans(12)).foregroundStyle(T.inkMuted)
                 HStack {
-                    TextField("Such as 192.168.1.240", text: $host)
+                    TextField(tr("Such as 192.168.1.240", es: "Por ejemplo 192.168.1.240"), text: $host)
                         .textFieldStyle(.plain).font(.sans(15))
                         .padding(.horizontal, T.s3).frame(width: 260, height: 36)
                         .background(RoundedRectangle(cornerRadius: T.rMD).fill(T.surfaceSunken))

@@ -8,9 +8,13 @@ struct StageScanWindow: View {
     @ObservedObject private var cast = StageCast.shared
     @EnvironmentObject var ptz: PTZController
     @EnvironmentObject var atem: ATEMClient
+    @EnvironmentObject var booth: Booth
+    @AppStorage("setupPage") private var setupPage = SetupPage.switcher.rawValue
     @State private var saved: [String] = []
 
     private var cameras: [PTZCamera] { ptz.cameras.filter { !$0.host.isEmpty } }
+    /// Cameras in Setup with no address yet: the scan can't reach them.
+    private var withoutAddress: Int { ptz.cameras.count - cameras.count }
     private var ready: Int { cameras.filter { scan.blocked($0) == nil }.count }
 
     var body: some View {
@@ -19,15 +23,23 @@ struct StageScanWindow: View {
                        help: tr("Each camera that isn't on Live goes to a wide shot, finds the people in it, and comes back. Label each person, and Cámaras US saves a shot of them on every camera that saw them and can follow them by name for the rest of the day.\n\nThe wide shot is a camera's shot named Stage or Wide if it has one. Otherwise it's where the camera points now, zoomed all the way out. A tighter Stage shot makes people bigger in the picture and easier to find.\n\nThe shots are for where people stood during the scan, so run it at rehearsal or soundcheck.", es: "Cada cámara que no está en Live va a un plano general, encuentra a las personas y vuelve. Etiquetá a cada persona y Cámaras US guarda una toma suya en cada cámara que la vio, y puede seguirla por nombre el resto del día.\n\nEl plano general es la toma de la cámara llamada Stage o Wide, si la tiene. Si no, es hacia donde apunta la cámara ahora, con el zoom todo abierto. Una toma Stage más cerrada hace más grandes a las personas y más fáciles de encontrar.\n\nLas tomas valen para donde estaba cada persona durante el escaneo, así que hacelo en el ensayo o la prueba de sonido."))
             HStack(alignment: .top, spacing: T.s4) {
                 step(1, "Cameras") {
-                    if cameras.isEmpty {
-                        Text("No cameras set up yet. Add them in Setup.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                    if ptz.cameras.isEmpty {
+                        Text(tr("No cameras yet.", es: "Todavía no hay cámaras.")).font(.sans(13)).foregroundStyle(T.inkMuted)
+                    } else if withoutAddress > 0 {
+                        Text(withoutAddress == 1 ? tr("1 camera has no address, so the scan can't reach it.", es: "1 cámara no tiene dirección, así que el escaneo no la alcanza.")
+                                                 : tr("\(withoutAddress) cameras have no address, so the scan can't reach them.", es: "\(withoutAddress) cámaras no tienen dirección, así que el escaneo no las alcanza."))
+                            .font(.sans(13)).foregroundStyle(cameras.isEmpty ? T.warning : T.inkMuted).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if ptz.cameras.isEmpty || withoutAddress > 0 {
+                        Button("Open Setup › Cameras") { setupPage = SetupPage.cameras.rawValue; booth.show(.setup) }
+                            .buttonStyle(CueButton(kind: .quiet))
                     }
                     ForEach(cameras) { c in
                         let why = scan.blocked(c)
                         HStack(spacing: T.s2) {
                             Circle().fill(why == nil ? T.success : T.lineStrong).frame(width: 8, height: 8)
                             Text(c.name).font(.sans(13, .semibold)).frame(width: 90, alignment: .leading).lineLimit(1)
-                            Text(why.map { "Left out: \($0)" } ?? "Will go wide and come back").font(.sans(12))
+                            Text(why.map { tr("Left out: \($0)", es: "Queda afuera: \($0)") } ?? tr("Will go wide and come back", es: "Va a abrir el plano y volver")).font(.sans(12))
                                 .foregroundStyle(why == nil ? T.inkMuted : T.warning).fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -51,9 +63,9 @@ struct StageScanWindow: View {
                             Text(tr("No camera will move: the switcher isn't connected, so there's no way to tell which cameras are on Live.", es: "Ninguna cámara se va a mover: el switcher no está conectado, así que no se sabe qué cámaras están en Live."))
                                 .font(.sans(12)).foregroundStyle(T.warning).fixedSize(horizontal: false, vertical: true)
                         } else if ready == 0 {
-                            Text("No camera is free to scan right now.").font(.sans(12)).foregroundStyle(T.warning)
+                            Text(tr("No camera is free to scan right now.", es: "Ninguna cámara está libre para escanear ahora.")).font(.sans(12)).foregroundStyle(T.warning)
                         } else {
-                            Text("\(ready) camera\(ready == 1 ? "" : "s") will move.").font(.sans(12)).foregroundStyle(T.inkSubtle)
+                            Text(ready == 1 ? tr("1 camera will move.", es: "Se va a mover 1 cámara.") : tr("\(ready) cameras will move.", es: "Se van a mover \(ready) cámaras.")).font(.sans(12)).foregroundStyle(T.inkSubtle)
                         }
                     }
                     ForEach(scan.notes, id: \.self) { n in
@@ -63,8 +75,8 @@ struct StageScanWindow: View {
             }
             step(3, "Name people and save") {
                 if scan.people.isEmpty {
-                    Text(scan.scannedAt == nil ? "After a scan, each person each camera saw appears here with a box for their name."
-                                               : "The last scan found no one. Check the notes above, then scan again.")
+                    Text(scan.scannedAt == nil ? tr("After a scan, each person each camera saw appears here with a box for their name.", es: "Después de escanear, cada persona que vio cada cámara aparece acá con un cuadro para su nombre.")
+                                               : tr("The last scan found no one. Check the notes above, then scan again.", es: "El último escaneo no encontró a nadie. Revisá las notas de arriba y escaneá de nuevo."))
                         .font(.sans(13)).foregroundStyle(T.inkMuted)
                 } else {
                     Text(tr("Type a name or a role under each person. The letter is Cámaras US's guess at the same person on another camera: naming one fills in the others with that letter. Fix any it got wrong, and leave a person blank to skip them.", es: "Escribí un nombre o un rol debajo de cada persona. La letra es la suposición de Cámaras US de que es la misma persona en otra cámara: al nombrar una se completan las otras con esa letra. Corregí las que se equivocó, y dejá vacía a una persona para saltearla."))
@@ -130,7 +142,7 @@ private struct PersonCard: View {
             .frame(height: 170)
             .clipShape(Rectangle())
             .overlay(Rectangle().stroke(T.line))
-            TextField("Name or role", text: Binding(get: { person.label }, set: { scan.label(person.id, $0) }))
+            TextField(tr("Name or role", es: "Nombre o rol"), text: Binding(get: { person.label }, set: { scan.label(person.id, $0) }))
                 .textFieldStyle(CueFieldStyle())
             HStack(spacing: 6) {
                 Button("Try the shot") { ptz.go(to: PTZShot(name: "", person.shot), camera: camera.id) }

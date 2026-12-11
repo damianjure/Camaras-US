@@ -32,14 +32,14 @@ extension VirtualCameraRuntime.Status {
         switch mode {
         case "follow":
             switch phase {
-            case "following": return "Following a person"
-            case "searching": return "Looking for them"
-            case "lost": return "Lost sight, showing the whole picture"
-            default: return "Waiting for someone in the picture"
+            case "following": return tr("Following a person", es: "Siguiendo a una persona")
+            case "searching": return tr("Looking for them", es: "Buscándola")
+            case "lost": return tr("Lost sight, showing the whole picture", es: "La perdió de vista, muestra la imagen entera")
+            default: return tr("Waiting for someone in the picture", es: "Esperando a alguien en la imagen")
             }
         case "wide": return "Wide"
         case "hold": return "Held"
-        default: return "At a saved shot"
+        default: return tr("At a saved shot", es: "En una toma guardada")
         }
     }
 }

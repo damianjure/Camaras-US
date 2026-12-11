@@ -118,21 +118,21 @@ struct SetupTab: View {
     var switcher: some View {
         Card(title: "ATEM switcher") {
             labeled("Address") {
-                TextField("IP address", text: $host).textFieldStyle(CueFieldStyle()).frame(width: 200)
+                TextField(tr("IP address", es: "Dirección IP"), text: $host).textFieldStyle(CueFieldStyle()).frame(width: 200)
                     .onSubmit { store.update { $0.atemHost = host.trimmingCharacters(in: .whitespaces) } }
                 Button("Connect") { store.update { $0.atemHost = host.trimmingCharacters(in: .whitespaces) } }
                     .buttonStyle(CueButton(kind: .primary))
                 LinkPill()
             }
             labeled("Model") {
-                Text(atem.state.product.isEmpty ? "Unknown until connected" : "\(atem.state.product), protocol \(atem.state.version)")
+                Text(atem.state.product.isEmpty ? tr("Unknown until connected", es: "Desconocido hasta conectar") : "\(atem.state.product), protocol \(atem.state.version)")
                     .font(.sans(13)).foregroundStyle(atem.state.product.isEmpty ? T.inkSubtle : T.ink)
             }
             if atem.state.meCount > 1 {
                 labeled("The operator runs") {
                     Segments(items: (1...atem.state.meCount).map { ("M/E \($0)", $0) },
                              selection: Binding(get: { store.config.me }, set: { v in store.update { $0.me = v } }))
-                    Text("Live on it now: \(store.label(atem.state.program[store.config.me - 1], atem.state))")
+                    Text(tr("Live on it now: \(store.label(atem.state.program[store.config.me - 1], atem.state))", es: "En Live ahora: \(store.label(atem.state.program[store.config.me - 1], atem.state))"))
                         .font(.sans(12)).foregroundStyle(T.inkMuted)
                 }
             }
@@ -156,7 +156,7 @@ struct SetupTab: View {
                     if let warning = SourcesStatus.emptyWarning(link: atem.link, configured: chosen.count) {
                         Badge(text: warning, tone: .warning)
                     }
-                    Text("Nothing added yet, so the row shows every camera.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                    Text(tr("Nothing added yet, so the row shows every camera.", es: "Todavía no se agregó nada, así que la fila muestra todas las cámaras.")).font(.sans(13)).foregroundStyle(T.inkMuted)
                 }
             }
             ForEach(Array(chosen.enumerated()), id: \.element.input) { i, s in
@@ -174,7 +174,7 @@ struct SetupTab: View {
                     if ptz.cameras.contains(where: { $0.atemInput == s.input }) {
                         Label("The camera's own picture", systemImage: "video").font(.sans(12)).foregroundStyle(T.inkSubtle)
                     } else {
-                        NDIPicker(selection: s.ndi, none: "No picture") { v in store.update { c in
+                        NDIPicker(selection: s.ndi, none: tr("No picture", es: "Sin imagen")) { v in store.update { c in
                             if let j = c.sources.firstIndex(where: { $0.input == s.input }) { c.sources[j].ndi = v }
                         } }
                         .frame(width: 280)
@@ -206,7 +206,7 @@ struct SetupTab: View {
                 Spacer()
             }
             if store.config.keys.isEmpty {
-                Text("No key buttons yet.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                Text(tr("No key buttons yet.", es: "Todavía no hay botones de key.")).font(.sans(13)).foregroundStyle(T.inkMuted)
             }
             ForEach(store.config.keys) { k in
                 HStack(spacing: T.s3) {
@@ -218,7 +218,7 @@ struct SetupTab: View {
                     Text(k.dsk.map { "\(name(s.dskFill[$0 - 1])) / \(name(s.dskCut[$0 - 1]))" }
                          ?? "\(name(s.keyFill[(k.me ?? 1) - 1]?[(k.keyer ?? 1) - 1])) / \(name(s.keyCut[(k.me ?? 1) - 1]?[(k.keyer ?? 1) - 1]))")
                         .font(.sans(12)).foregroundStyle(T.inkMuted).lineLimit(1).frame(width: 260, alignment: .leading)
-                    NDIPicker(selection: k.ndi, none: "No preview") { v in store.update { c in
+                    NDIPicker(selection: k.ndi, none: tr("No preview", es: "Sin vista previa")) { v in store.update { c in
                         if let i = c.keys.firstIndex(of: k) { c.keys[i].ndi = v }
                     } }
                     .frame(width: 280)
@@ -263,7 +263,7 @@ struct SetupTab: View {
                     Spacer()
                 }
                 if ptz.cameras.isEmpty {
-                    Text("No cameras yet.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                    Text(tr("No cameras yet.", es: "Todavía no hay cámaras.")).font(.sans(13)).foregroundStyle(T.inkMuted)
                 }
                 ForEach($ptz.cameras) { $c in
                     VStack(alignment: .leading, spacing: T.s2) {
@@ -302,7 +302,7 @@ struct SetupTab: View {
             labeled("Tilt") {
                 Toggle("", isOn: Binding(get: { store.config.trackTilt }, set: { v in store.update { $0.trackTilt = v } }))
                     .toggleStyle(.switch).controlSize(.small).labelsHidden()
-                Text("Tilt to follow as well as pan. Off: pan only.").font(.sans(12)).foregroundStyle(T.inkSubtle)
+                Text(tr("Tilt to follow as well as pan. Off: pan only.", es: "Inclinar además de panear para seguir. Apagado: solo paneo.")).font(.sans(12)).foregroundStyle(T.inkSubtle)
             }
             labeled("Zoom") {
                 Toggle("", isOn: Binding(get: { store.config.trackZoom }, set: { v in store.update { $0.trackZoom = v } }))
@@ -333,7 +333,7 @@ struct SetupTab: View {
                     .font(.sans(12, .semibold)).foregroundStyle(T.danger).fixedSize(horizontal: false, vertical: true)
             }
             if store.readOnly {
-                Text("A self-test is running, so changes aren't saved.").font(.sans(12)).foregroundStyle(T.warning)
+                Text(tr("A self-test is running, so changes aren't saved.", es: "Hay una autoprueba en curso, así que los cambios no se guardan.")).font(.sans(12)).foregroundStyle(T.warning)
             }
         }
         .frame(maxWidth: 760, alignment: .leading)
@@ -351,15 +351,15 @@ struct CameraLoginRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: T.s2) {
             HStack(spacing: T.s2) {
-                TextField("User name", text: $user).textFieldStyle(CueFieldStyle()).frame(width: 160)
-                SecureField(saved ? "Saved (type to replace)" : "Password", text: $password).textFieldStyle(CueFieldStyle()).frame(width: 200)
+                TextField(tr("User name", es: "Usuario"), text: $user).textFieldStyle(CueFieldStyle()).frame(width: 160)
+                SecureField(saved ? tr("Saved (type to replace)", es: "Guardada (escribí para reemplazarla)") : tr("Password", es: "Contraseña"), text: $password).textFieldStyle(CueFieldStyle()).frame(width: 200)
                 Button("Save") {
                     let u = user.trimmingCharacters(in: .whitespaces)
-                    guard !u.isEmpty, !password.isEmpty else { note = "Enter both the user name and the password."; return }
+                    guard !u.isEmpty, !password.isEmpty else { note = tr("Enter both the user name and the password.", es: "Escribí el usuario y la contraseña."); return }
                     if CameraLogin.save(user: u, password: password) {
-                        password = ""; saved = true; note = "Saved in the Keychain."
+                        password = ""; saved = true; note = tr("Saved in the Keychain.", es: "Guardada en el Llavero.")
                     } else {
-                        note = "The Keychain didn't accept it. Try again."
+                        note = tr("The Keychain didn't accept it. Try again.", es: "El Llavero no la aceptó. Probá de nuevo.")
                     }
                 }
                 .buttonStyle(CueButton(kind: .primary))
@@ -384,7 +384,7 @@ struct CameraRow: View {
             Circle().fill(ptz.online.contains(camera.id) ? T.success : T.lineStrong).frame(width: 8, height: 8)
                 .frame(width: 10).help(ptz.online.contains(camera.id) ? tr("Answering", es: "Responde") : tr("Not answering", es: "No responde"))
             TextField("Name", text: $camera.name).textFieldStyle(CueFieldStyle()).frame(width: 120)
-            TextField("IP address", text: $camera.host).textFieldStyle(CueFieldStyle()).frame(width: 140)
+            TextField(tr("IP address", es: "Dirección IP"), text: $camera.host).textFieldStyle(CueFieldStyle()).frame(width: 140)
             MenuField(text: camera.proto.label, width: 170) {
                 ForEach(VISCAProtocol.allCases) { p in
                     Button(p.label) { camera.proto = p; camera.port = p.defaultPort }
@@ -403,7 +403,7 @@ struct CameraRow: View {
                 }
                 .help(tr("Some VISCA cameras number their presets from 1 instead of 0", es: "Algunas cámaras VISCA numeran sus presets desde 1 en vez de 0"))
             } else {
-                Text("Read from the camera").font(.sans(11)).foregroundStyle(T.inkSubtle).frame(width: 130, alignment: .leading)
+                Text(tr("Read from the camera", es: "Leído de la cámara")).font(.sans(11)).foregroundStyle(T.inkSubtle).frame(width: 130, alignment: .leading)
             }
             Spacer(minLength: 0)
             IconButton(icon: "trash", help: tr("Remove \(camera.name)", es: "Quitar \(camera.name)"), action: remove)
@@ -453,7 +453,7 @@ struct ShotEditor: View {
                 }
                 let presets = ptz.presetNames(camera)
                 if !presets.isEmpty {
-                    Text("Stored on the camera").font(.sans(11, .semibold)).foregroundStyle(T.inkSubtle).padding(.top, T.s2)
+                    Text(tr("Stored on the camera", es: "Guardado en la cámara")).font(.sans(11, .semibold)).foregroundStyle(T.inkSubtle).padding(.top, T.s2)
                     ForEach(presets.keys.sorted(), id: \.self) { n in
                         HStack(spacing: T.s2) {
                             Text("\(n)").font(.sans(12)).foregroundStyle(T.inkSubtle).frame(width: 24, alignment: .trailing)
@@ -472,12 +472,12 @@ struct ShotEditor: View {
             Text("\(camera.shots.count) saved shot\(camera.shots.count == 1 ? "" : "s"), \(ptz.presetNames(camera).count) on the camera")
                 .font(.sans(12, .semibold)).foregroundStyle(T.inkMuted)
         }
-        .confirmationDialog("Delete \"\(deletingPreset.flatMap { ptz.presetNames(camera)[$0] } ?? "this preset")\" from \(camera.name)?",
+        .confirmationDialog(tr("Delete \"\(deletingPreset.flatMap { ptz.presetNames(camera)[$0] } ?? "this preset")\" from \(camera.name)?", es: "¿Borrar \"\(deletingPreset.flatMap { ptz.presetNames(camera)[$0] } ?? "este preset")\" de \(camera.name)?"),
                             isPresented: Binding(get: { deletingPreset != nil }, set: { if !$0 { deletingPreset = nil } })) {
             Button("Delete from camera", role: .destructive) {
                 if let n = deletingPreset {
                     ptz.deleteCameraPreset(n, camera: camera.id) { why in
-                        if let why { problem = "Couldn't delete that preset from \(camera.name). \(why)" }
+                        if let why { problem = tr("Couldn't delete that preset from \(camera.name). \(why)", es: "No se pudo borrar ese preset de \(camera.name). \(why)") }
                     }
                 }
                 deletingPreset = nil
@@ -551,7 +551,7 @@ struct StatusTab: View {
             Card(title: "Commands sent to the switcher",
                  help: tr("Newest first. Only commands from this Mac show here; the switcher's own panel and other software aren't listed.", es: "Lo más nuevo primero. Acá solo se muestran comandos de esta Mac; no aparecen los del panel del switcher ni los de otros programas.")) {
                 if atem.sentLog.isEmpty {
-                    Text("Nothing sent yet.").font(.sans(12)).foregroundStyle(T.inkSubtle)
+                    Text(tr("Nothing sent yet.", es: "Todavía no se envió nada.")).font(.sans(12)).foregroundStyle(T.inkSubtle)
                 }
                 ForEach(atem.sentLog.reversed()) { e in
                     HStack(spacing: T.s3) {
@@ -645,7 +645,7 @@ enum StatusReport {
         let problems = VirtualHealth.problems(s, age: r.age)
         return [
             ("Camera", s.name),
-            ("Capture", s.captureLive ? "Receiving \(s.input)" : (s.problem ?? "Waiting for the picture")),
+            ("Capture", s.captureLive ? "Receiving \(s.input)" : (s.problem == nil ? "Waiting for the picture" : "No signal, see Problem")),
             ("NDI output", s.runtimeMissing ? "NDI isn't installed on this Mac" : (s.outputLive ? "Sending as \(s.ndiName), \(s.sent) frames, \(s.dropped) dropped" : "Not sending")),
             ("Steering", s.mode == "follow" ? "Follow (\(s.shot)), \(s.phase)" : s.mode),
             ("Zoom", (s.maxZoom.map { String(format: "up to %.2f×", $0) } ?? "not known yet") + (s.zoomLimited ? ", at the limit" : "")),
@@ -692,9 +692,9 @@ struct NDIPicker: View {
             Button(none) { set(nil) }
             Divider()
             if !ndi.hasRuntime {
-                Text("NDI isn't installed on this Mac (install NDI Tools)")
+                Text(tr("NDI isn't installed on this Mac (install NDI Tools)", es: "NDI no está instalado en esta Mac (instalá NDI Tools)"))
             } else if ndi.sources.isEmpty {
-                Text("No NDI sources found yet")
+                Text(tr("No NDI sources found yet", es: "Todavía no se encontraron fuentes NDI"))
             }
             ForEach(ndi.sources, id: \.self) { n in
                 Button { set(n) } label: { Text(NDIMonitor.shortName(n)) + Text(n == selection ? "  ✓" : "") }
@@ -720,13 +720,13 @@ struct AssistantSetup: View {
                 Text(tr("Move Cámaras US to your Applications folder and open it from there, then come back here to connect Claude.", es: "Mové Cámaras US a tu carpeta Aplicaciones y abrilo desde ahí, y después volvé acá para conectar Claude."))
                     .font(.sans(13)).fixedSize(horizontal: false, vertical: true)
             case .noClaude:
-                Text("Install the Claude desktop app first. It's free.").font(.sans(13))
+                Text(tr("Install the Claude desktop app first. It's free.", es: "Primero instalá la app de Claude para escritorio. Es gratis.")).font(.sans(13))
                 HStack(spacing: T.s2) {
                     Button("Get Claude for Mac") { NSWorkspace.shared.open(URL(string: "https://claude.ai/download")!) }.buttonStyle(CueButton(kind: .primary))
                     Button("I've installed it") { state = ClaudeConnect.state() }.buttonStyle(CueButton())
                 }
             case .notConnected, .stalePath:
-                Text(state == .stalePath ? "Claude is connected to another copy of Cámaras US. Connect it to this one." : "Claude isn't connected yet.")
+                Text(state == .stalePath ? tr("Claude is connected to another copy of Cámaras US. Connect it to this one.", es: "Claude está conectado a otra copia de Cámaras US. Conectalo a esta.") : tr("Claude isn't connected yet.", es: "Claude todavía no está conectado."))
                     .font(.sans(13))
                 Button("Connect Claude") {
                     note = ClaudeConnect.connect()

@@ -115,7 +115,7 @@ struct RoutingWindow: View {
         Page(wide: true) {
             // No page title: the Routing tab above already says where this is.
             if atem.state.aux.isEmpty {
-                Text("The switcher hasn't reported its outputs yet.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                Text(tr("The switcher hasn't reported its outputs yet.", es: "El switcher todavía no informó sus salidas.")).font(.sans(13)).foregroundStyle(T.inkMuted)
             } else {
                 RoutingSchematic()
             }
@@ -136,7 +136,7 @@ struct RoutingWindow: View {
                     .popover(isPresented: $newButton) { NewRouteButton(done: { newButton = false }) }
             }
             if store.config.routes.isEmpty {
-                Text("No buttons yet.").font(.sans(13)).foregroundStyle(T.inkMuted)
+                Text(tr("No buttons yet.", es: "Todavía no hay botones.")).font(.sans(13)).foregroundStyle(T.inkMuted)
             }
             LazyVGrid(columns: columns, alignment: .leading, spacing: T.s3) {
                 ForEach(Array(store.config.routes.enumerated()), id: \.element.id) { i, r in routeCard(i, r) }
@@ -199,13 +199,13 @@ struct ScreenEditButton: View {
 
     var editor: some View {
         VStack(alignment: .leading, spacing: T.s3) {
-            Text(named ? "Edit \(screen.name)" : "Name \(auxLabel)").font(.sans(14, .bold))
-            field("Name") { TextField("Such as Lobby TVs", text: $name).textFieldStyle(CueFieldStyle()).onSubmit(save) }
+            Text(named ? tr("Edit \(screen.name)", es: "Editar \(screen.name)") : tr("Name \(auxLabel)", es: "Nombrar \(auxLabel)")).font(.sans(14, .bold))
+            field("Name") { TextField(tr("Such as Lobby TVs", es: "Por ejemplo TVs del hall"), text: $name).textFieldStyle(CueFieldStyle()).onSubmit(save) }
             field("Aux outputs") {
                 TextField("4, 5", text: $auxText).textFieldStyle(CueFieldStyle()).onSubmit(save)
                 Text(tr("Counted from 1. Several, such as 4, 5, switch together.", es: "Se cuentan desde 1. Varias, como 4, 5, cambian juntas.")).font(.sans(11)).foregroundStyle(T.inkSubtle)
             }
-            field("Wiring note") { TextField("Such as Converter 1 → Lobby TV", text: $note).textFieldStyle(CueFieldStyle()).onSubmit(save) }
+            field("Wiring note") { TextField(tr("Such as Converter 1 → Lobby TV", es: "Por ejemplo Conversor 1 → TV del hall"), text: $note).textFieldStyle(CueFieldStyle()).onSubmit(save) }
             if named {
                 Toggle("Preview in the top bar", isOn: Binding(get: { store.pinnedScreens.contains { $0.id == screen.id } },
                                                                set: { store.setPinned(screen.id, $0) }))
@@ -273,9 +273,9 @@ struct NewRouteButton: View {
     var body: some View {
         let s = atem.state
         VStack(alignment: .leading, spacing: T.s3) {
-            Text("New routing button").font(.sans(14, .bold))
-            TextField("Label, such as Lobby: stream", text: $label).textFieldStyle(CueFieldStyle()).frame(width: 320)
-            Text("Screens it sets, to what they show now").font(.sans(12)).foregroundStyle(T.inkMuted)
+            Text(tr("New routing button", es: "Nuevo botón de ruteo")).font(.sans(14, .bold))
+            TextField(tr("Label, such as Lobby: stream", es: "Nombre, por ejemplo Hall: transmisión"), text: $label).textFieldStyle(CueFieldStyle()).frame(width: 320)
+            Text(tr("Screens it sets, to what they show now", es: "Pantallas que fija, con lo que muestran ahora")).font(.sans(12)).foregroundStyle(T.inkMuted)
             ForEach(store.config.screens) { sc in
                 Toggle(isOn: Binding(get: { picked.contains(sc.id) }, set: { v in if v { picked.insert(sc.id) } else { picked.remove(sc.id) } })) {
                     Text("\(sc.name) ← \(RoutingText.showing(sc, s, store))").font(.sans(12))
@@ -283,7 +283,7 @@ struct NewRouteButton: View {
                 .toggleStyle(.checkbox)
             }
             if store.config.screens.isEmpty {
-                Text("Name the screens first.").font(.sans(12)).foregroundStyle(T.warning)
+                Text(tr("Name the screens first.", es: "Primero poné nombre a las pantallas.")).font(.sans(12)).foregroundStyle(T.warning)
             }
             HStack(spacing: T.s2) {
                 Spacer()

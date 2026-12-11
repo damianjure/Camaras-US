@@ -299,7 +299,7 @@ struct VirtualOperatorTile: View {
                     .help(tr("Click a person to follow them. Drag to frame by hand.", es: "Clic en una persona para seguirla. Arrastrá para encuadrar a mano."))
                 }
             } else {
-                Text(runtime == nil ? "Starting…" : "Waiting for the picture").font(.sans(11)).foregroundStyle(T.inkSubtle)
+                Text(runtime == nil ? tr("Starting…", es: "Iniciando…") : tr("Waiting for the picture", es: "Esperando la imagen")).font(.sans(11)).foregroundStyle(T.inkSubtle)
             }
         }
         .frame(width: large ? nil : 192, height: large ? nil : 108)
@@ -310,8 +310,9 @@ struct VirtualOperatorTile: View {
     }
 
     private func statusText(_ s: VirtualCameraRuntime.Status?) -> String {
-        guard let s else { return "Starting…" }
-        if !s.captureLive { return s.problem ?? "No picture" }
+        guard let s else { return tr("Starting…", es: "Iniciando…") }
+        // The red notice above says why; here a short word is enough.
+        if !s.captureLive { return tr("No signal", es: "Sin señal") }
         return s.steeringText
     }
 

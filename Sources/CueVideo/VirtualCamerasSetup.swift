@@ -41,8 +41,8 @@ struct VirtualCamerasSetup: View {
             }
             if cams.isEmpty {
                 Card {
-                    Text(devices.isEmpty ? "No virtual cameras yet. Add one, then pick a capture device (plug in the capture box and press Refresh devices) or an NDI source."
-                                         : "No virtual cameras yet. Add one to start.")
+                    Text(devices.isEmpty ? tr("No virtual cameras yet. Add one, then pick a capture device (plug in the capture box and press Refresh devices) or an NDI source.", es: "Todavía no hay cámaras virtuales. Agregá una y elegí una capturadora (conectala y tocá Refresh devices) o una fuente NDI.")
+                                         : tr("No virtual cameras yet. Add one to start.", es: "Todavía no hay cámaras virtuales. Agregá una para empezar."))
                         .font(.sans(13)).foregroundStyle(T.inkMuted)
                 }
                 .frame(maxWidth: 760, alignment: .leading)
@@ -164,7 +164,7 @@ struct VirtualCameraCard: View {
                 labeled("") { note(tr("A recorded clip plays in a loop as this camera's picture, to tune tracking without the camera.", es: "Un clip grabado se repite como imagen de esta cámara, para afinar el seguimiento sin la cámara.")) }
             } else if cam.ndiSource == nil {
                 labeled("Capture device") {
-                    MenuField(text: device?.name ?? "Not found", width: 260) {
+                    MenuField(text: device?.name ?? tr("Not found", es: "No encontrada"), width: 260) {
                         ForEach(devices, id: \.id) { d in Button(d.name) { edit { $0.device = d.id; $0.deviceName = d.name; $0.inputFormat = nil } } }
                     }
                     if device == nil { note(tr("Plug it in, then Refresh devices.", es: "Conectala y después tocá Refresh devices.")) }
@@ -187,7 +187,7 @@ struct VirtualCameraCard: View {
                 }
             } else {
                 labeled("NDI source") {
-                    NDIPicker(selection: cam.ndiSource.flatMap { $0.isEmpty ? nil : $0 }, none: "Choose a source") { v in
+                    NDIPicker(selection: cam.ndiSource.flatMap { $0.isEmpty ? nil : $0 }, none: tr("Choose a source", es: "Elegí una fuente")) { v in
                         edit { $0.ndiSource = v ?? "" }
                     }
                     .frame(width: 260)
@@ -250,7 +250,7 @@ struct VirtualCameraCard: View {
                     edit { $0.startMode = v; if v == .shot, $0.startShot == nil { $0.startShot = $0.shots.first?.id } }
                 }))
                 if cam.startMode == .shot, !cam.shots.isEmpty {
-                    MenuField(text: cam.shots.first { $0.id == cam.startShot }?.name ?? "Pick a shot", width: 160) {
+                    MenuField(text: cam.shots.first { $0.id == cam.startShot }?.name ?? tr("Pick a shot", es: "Elegí una toma"), width: 160) {
                         ForEach(cam.shots) { s in Button(s.name) { edit { $0.startShot = s.id } } }
                     }
                 }
@@ -302,7 +302,7 @@ struct VirtualCameraCard: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.movie]
         panel.canChooseDirectories = false
-        panel.message = "Choose a recorded clip to play in a loop as this camera's picture"
+        panel.message = tr("Choose a recorded clip to play in a loop as this camera's picture", es: "Elegí un clip grabado para reproducir en bucle como imagen de esta cámara")
         if panel.runModal() == .OK, let url = panel.url { edit { $0.videoFile = url.path } }
     }
 
@@ -344,7 +344,8 @@ private struct LiveStatus: View {
             VStack(alignment: .leading, spacing: T.s2) {
                 if let r = VirtualCameras.shared.runtime(for: id) {
                     let s = r.status()
-                    row("Capture", ok: s.captureLive, text: s.captureLive ? tr("Receiving \(s.input)", es: "Recibiendo \(s.input)") : (s.problem ?? tr("Waiting for the picture", es: "Esperando la imagen")))
+                    row("Capture", ok: s.captureLive, text: s.captureLive ? tr("Receiving \(s.input)", es: "Recibiendo \(s.input)")
+                        : (s.problem == nil ? tr("Waiting for the picture", es: "Esperando la imagen") : tr("No signal", es: "Sin señal")))
                     row("NDI output", ok: s.outputLive,
                         text: s.runtimeMissing ? tr("NDI isn't installed on this Mac. Install NDI Tools.", es: "NDI no está instalado en esta Mac. Instalá NDI Tools.")
                               : (s.outputLive ? tr("Sending as \"\(ndiName)\", \(s.sent) frames, \(s.dropped) dropped", es: "Enviando como \"\(ndiName)\", \(s.sent) cuadros, \(s.dropped) perdidos") : tr("Not sending", es: "Sin enviar")))

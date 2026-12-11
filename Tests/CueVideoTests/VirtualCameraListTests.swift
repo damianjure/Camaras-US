@@ -121,6 +121,14 @@ final class VirtualCameraListTests: XCTestCase {
         XCTAssertEqual(s.headline, "No signal")
     }
 
+    /// The red notice already gives the reason, so the rows under it say only "No signal".
+    func testBriefDropsTheReasonForNoSignalOnly() {
+        let s = VirtualCameraSummary.make(cam(), deviceFound: true, live: live(capture: false, problem: "Device busy"))
+        XCTAssertEqual(s.capture.brief, "No signal")
+        XCTAssertEqual(CaptureSignal.receiving("1080p").brief, CaptureSignal.receiving("1080p").text)
+        XCTAssertEqual(CaptureSignal.missingInput(.ndi).brief, CaptureSignal.missingInput(.ndi).text)
+    }
+
     func testNoSignalWithoutAReasonStillSaysNoSignal() {
         let s = VirtualCameraSummary.make(cam(), deviceFound: true, live: live(capture: false))
         XCTAssertEqual(s.capture.text, "No signal")

@@ -391,7 +391,7 @@ final class ConfigStore: ObservableObject {
             // That it was saved and how big it is: never what is in it.
             AppLog.shared.configSaved(data.count)
         } catch {
-            fileError = "Couldn't save the setup: \(error.localizedDescription)"
+            fileError = tr("Couldn't save the setup: \(error.localizedDescription)", es: "No se pudo guardar la configuración: \(error.localizedDescription)")
         }
     }
 
@@ -415,9 +415,9 @@ final class ConfigStore: ObservableObject {
         guard let e = error as? DecodingError else { return error.localizedDescription }
         func path(_ p: [CodingKey]) -> String { p.map { $0.intValue.map { "[\($0)]" } ?? ".\($0.stringValue)" }.joined() }
         switch e {
-        case .dataCorrupted(let ctx): return "Not valid JSON: \(ctx.underlyingError?.localizedDescription ?? ctx.debugDescription)"
-        case .typeMismatch(_, let ctx), .valueNotFound(_, let ctx): return "Wrong value at \(path(ctx.codingPath)): \(ctx.debugDescription)"
-        case .keyNotFound(let k, let ctx): return "Missing \(k.stringValue) at \(path(ctx.codingPath))"
+        case .dataCorrupted(let ctx): return tr("Not valid JSON: \(ctx.underlyingError?.localizedDescription ?? ctx.debugDescription)", es: "El JSON no es válido: \(ctx.underlyingError?.localizedDescription ?? ctx.debugDescription)")
+        case .typeMismatch(_, let ctx), .valueNotFound(_, let ctx): return tr("Wrong value at \(path(ctx.codingPath)): \(ctx.debugDescription)", es: "Valor incorrecto en \(path(ctx.codingPath)): \(ctx.debugDescription)")
+        case .keyNotFound(let k, let ctx): return tr("Missing \(k.stringValue) at \(path(ctx.codingPath))", es: "Falta \(k.stringValue) en \(path(ctx.codingPath))")
         @unknown default: return error.localizedDescription
         }
     }

@@ -104,7 +104,7 @@ struct ShotDeck: View {
     @State private var drag: ShotDrag?
 
     static let gap: CGFloat = 6
-    static let noReading = "The camera didn't report its settings, so the shot wasn't saved. Check that it's answering and try again."
+    static var noReading: String { tr("The camera didn't report its settings, so the shot wasn't saved. Check that it's answering and try again.", es: "La cámara no informó su configuración, así que la toma no se guardó. Comprobá que responda y probá de nuevo.") }
 
     var cams: [PTZCamera] { ptz.cameras.filter { !$0.host.isEmpty } }
     func onLive(_ c: PTZCamera) -> Bool { c.atemInput.map { (atem.state.tally[$0] ?? 0) & 1 != 0 } ?? false }
@@ -129,12 +129,12 @@ struct ShotDeck: View {
             }
         }
         .onChange(of: atem.state.preview[booth.me]) { _, _ in viewingLive = nil }
-        .alert("Rename shot", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+        .alert(tr("Rename shot", es: "Renombrar toma"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Pulpit", text: $newName)
             Button("Save") { rename() }
             Button("Cancel", role: .cancel) { renaming = nil }
         }
-        .confirmationDialog("Delete \(deleting?.shot.name ?? "this shot")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+        .confirmationDialog(tr("Delete \(deleting?.shot.name ?? "this shot")?", es: "¿Borrar \(deleting?.shot.name ?? "esta toma")?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
             Button("Delete", role: .destructive) {
                 if let d = deleting, let i = ptz.cameras.firstIndex(where: { $0.id == d.camera }) {
                     ptz.cameras[i].shots.removeAll { $0.id == d.shot.id }
@@ -146,7 +146,7 @@ struct ShotDeck: View {
             Button("Delete from camera", role: .destructive) {
                 if let d = deletingPreset {
                     ptz.deleteCameraPreset(d.n, camera: d.camera) { why in
-                        if let why { problem = "Couldn't delete that preset. \(why)" }
+                        if let why { problem = tr("Couldn't delete that preset. \(why)", es: "No se pudo borrar ese preset. \(why)") }
                     }
                 }
                 deletingPreset = nil
@@ -157,7 +157,7 @@ struct ShotDeck: View {
         .confirmationDialog(liveQuestion, isPresented: Binding(get: { liveMove != nil }, set: { if !$0 { liveMove = nil } })) {
             Button("Move it on Live", role: .destructive) { liveMove?.run(); liveMove = nil }
         } message: {
-            Text("Everyone watching will see the camera move.")
+            Text(tr("Everyone watching will see the camera move.", es: "Todos los que miran van a ver moverse la cámara."))
         }
         .alert(problem ?? "", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) {}
@@ -204,7 +204,7 @@ struct ShotDeck: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(PressStyle())
-        .help(live ? "\(c.name) is on Live. Show its shots (they ask before moving it)." : "Put \(c.name) on Next")
+        .help(live ? tr("\(c.name) is on Live. Show its shots (they ask before moving it).", es: "\(c.name) está en Live. Mostrar sus tomas (preguntan antes de moverla).") : tr("Put \(c.name) on Next", es: "Poner \(c.name) en Next"))
     }
 
     func liveBanner(_ c: PTZCamera) -> some View {
@@ -278,7 +278,7 @@ struct ShotDeck: View {
         Button { newName = ""; saving = true } label: {
             VStack(spacing: 4) {
                 Image(systemName: "plus").font(.system(size: 16, weight: .bold))
-                Text("Save where \(c.name) is").font(.sans(12, .semibold)).lineLimit(2).multilineTextAlignment(.center)
+                Text(tr("Save where \(c.name) is", es: "Guardar dónde está \(c.name)")).font(.sans(12, .semibold)).lineLimit(2).multilineTextAlignment(.center)
             }
             .foregroundStyle(T.accentStrong).padding(.horizontal, 6)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -305,9 +305,9 @@ struct ShotDeck: View {
             }
             Button { deck.turn(c, by: 1, ptz) } label: { arrow("chevron.right", on: page < pages - 1) }
                 .buttonStyle(PressStyle()).disabled(page >= pages - 1).help(tr("Next page (])", es: "Página siguiente (])"))
-            Text("Page \(page + 1) of \(pages)").font(.sans(11, .semibold)).foregroundStyle(T.inkSubtle)
+            Text(tr("Page \(page + 1) of \(pages)", es: "Página \(page + 1) de \(pages)")).font(.sans(11, .semibold)).foregroundStyle(T.inkSubtle)
             Spacer()
-            Text("Keys Q–G send \(c.name) to a shot").font(.sans(11)).foregroundStyle(T.inkSubtle)
+            Text(tr("Keys Q–G send \(c.name) to a shot", es: "Las teclas Q–G llevan \(c.name) a una toma")).font(.sans(11)).foregroundStyle(T.inkSubtle)
         }
         .frame(height: 22)
         .opacity(pages > 1 ? 1 : 0.6)
@@ -352,19 +352,20 @@ struct ShotDeck: View {
     }
 
     var liveQuestion: String {
-        guard let id = liveMove?.camera, let c = ptz.cameras.first(where: { $0.id == id }) else { return "Move the live camera?" }
+        guard let id = liveMove?.camera, let c = ptz.cameras.first(where: { $0.id == id }) else { return tr("Move the live camera?", es: "¿Mover la cámara que está en Live?") }
         return "\(c.name) is on Live. Move it anyway?"
     }
 
     var presetQuestion: String {
-        guard let d = deletingPreset, let c = ptz.cameras.first(where: { $0.id == d.camera }) else { return "Delete this preset?" }
-        return "Delete \"\(ptz.presetNames(c)[d.n] ?? "Preset \(d.n)")\" from \(c.name)?"
+        guard let d = deletingPreset, let c = ptz.cameras.first(where: { $0.id == d.camera }) else { return tr("Delete this preset?", es: "¿Borrar este preset?") }
+        let preset = ptz.presetNames(c)[d.n] ?? "Preset \(d.n)"
+        return tr("Delete \"\(preset)\" from \(c.name)?", es: "¿Borrar \"\(preset)\" de \(c.name)?")
     }
 
     func savePopover(_ t: PTZCamera) -> some View {
         VStack(alignment: .leading, spacing: T.s3) {
-            Text("Save a shot on \(t.name)").font(.sans(14, .bold))
-            Text("Pan, tilt and zoom, where the camera is pointing now.")
+            Text(tr("Save a shot on \(t.name)", es: "Guardar una toma en \(t.name)")).font(.sans(14, .bold))
+            Text(tr("Pan, tilt and zoom, where the camera is pointing now.", es: "Paneo, inclinación y zoom, hacia donde apunta la cámara ahora."))
                 .font(.sans(12)).foregroundStyle(T.inkMuted)
             TextField("Pulpit", text: $newName)
                 .textFieldStyle(.roundedBorder).onSubmit { save(t) }
@@ -516,6 +517,6 @@ struct DeckTile: View {
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
-        .help(canDrag ? "Click (or press \(letter)) to go to this shot. Hold, then drag, to move it." : "Click (or press \(letter)) to go to this shot")
+        .help(canDrag ? tr("Click (or press \(letter)) to go to this shot. Hold, then drag, to move it.", es: "Hacé clic (o apretá \(letter)) para ir a esta toma. Mantené y arrastrá para moverla.") : tr("Click (or press \(letter)) to go to this shot", es: "Hacé clic (o apretá \(letter)) para ir a esta toma"))
     }
 }

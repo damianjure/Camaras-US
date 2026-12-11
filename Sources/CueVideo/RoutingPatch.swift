@@ -261,8 +261,8 @@ struct RoutingSchematic: View {
             .frame(height: height)
             .onPreferenceChange(SchematicHeight.self) { height = $0 }
             HStack(spacing: T.s3) {
-                Text(selected.map { "Now click where \(store.routeLabel($0, atem.state)) should go." }
-                     ?? (message.isEmpty ? "Drag a source or a mix onto a destination, or click one and then the other. It changes right away." : message))
+                Text(selected.map { tr("Now click where \(store.routeLabel($0, atem.state)) should go.", es: "Ahora hacé clic donde tiene que ir \(store.routeLabel($0, atem.state)).") }
+                     ?? (message.isEmpty ? tr("Drag a source or a mix onto a destination, or click one and then the other. It changes right away.", es: "Arrastrá una fuente o un mix a un destino, o hacé clic en uno y después en el otro. Cambia en el momento.") : message))
                     .font(.sans(12, message.isEmpty || selected != nil ? .regular : .semibold))
                     .foregroundStyle(selected != nil ? T.accent : (message.isEmpty ? T.inkSubtle : T.success))
                 HelpButton(text: tr("Each switcher output feeds a screen or a piece of gear. Drag a source or a mix onto a destination to change what it shows, right away. The pencil on a destination names it, sets which outputs feed it (a pair listed together switches together) and notes how it's wired. Outputs that feed encoders and recorders are locked so nobody changes the stream by accident, and ports that only go to the patch bay fold away as spare.", es: "Cada salida del switcher alimenta una pantalla o un equipo. Arrastrá una fuente o un mix sobre un destino para cambiar lo que muestra, al instante. El lápiz de un destino le pone nombre, define qué salidas lo alimentan (un par listado junto cambia junto) y anota cómo está cableado. Las salidas que alimentan encoders y grabadores están bloqueadas para que nadie cambie la transmisión por accidente, y los puertos que solo van al patch bay se pliegan como libres."))
@@ -400,7 +400,7 @@ struct RoutingSchematic: View {
                 Text(shortMix(m.me)).font(.sans(19, .bold)).lineLimit(1)
                 Text("M/E \(m.me + 1)").font(.sans(13)).foregroundStyle(T.inkSubtle)
                 Spacer(minLength: 0)
-                Text(mine ? "Run from Operate" : "Drop a source to put it live")
+                Text(mine ? tr("Run from Operate", es: "Se maneja desde Operate") : tr("Drop a source to put it live", es: "Soltá una fuente para ponerla en Live"))
                     .font(.sans(13)).foregroundStyle(T.inkSubtle).lineLimit(1).minimumScaleFactor(0.8)
                 MixNameButton(me: m.me)
             }
@@ -544,8 +544,8 @@ struct MixNameButton: View {
         IconButton(icon: "pencil", help: tr("Name what this mix is for", es: "Ponerle nombre a lo que hace este mix"), size: 15) { editing = true }
             .popover(isPresented: $editing, arrowEdge: .top) {
                 VStack(alignment: .leading, spacing: T.s2) {
-                    Text("What M/E \(me + 1) is for").font(.sans(14, .bold))
-                    TextField("Such as Live stream", text: Binding(
+                    Text(tr("What M/E \(me + 1) is for", es: "Para qué es el M/E \(me + 1)")).font(.sans(14, .bold))
+                    TextField(tr("Such as Live stream", es: "Por ejemplo Transmisión"), text: Binding(
                         get: { store.config.mixNames.indices.contains(me) ? store.config.mixNames[me] : "" },
                         set: { v in store.update { c in
                             while c.mixNames.count <= me { c.mixNames.append("") }
@@ -570,10 +570,10 @@ struct SourcePictureButton: View {
         IconButton(icon: "pencil", help: tr("Choose a live picture for this source", es: "Elegir una imagen en vivo para esta fuente"), size: 15) { editing = true }
             .popover(isPresented: $editing, arrowEdge: .trailing) {
                 VStack(alignment: .leading, spacing: T.s2) {
-                    Text("Picture for \(store.label(input, atem.state))").font(.sans(14, .bold))
-                    Text("An NDI source showing what switcher input \(input) carries. It's only for looking at here; it changes nothing on the switcher.")
+                    Text(tr("Picture for \(store.label(input, atem.state))", es: "Imagen para \(store.label(input, atem.state))")).font(.sans(14, .bold))
+                    Text(tr("An NDI source showing what switcher input \(input) carries. It's only for looking at here; it changes nothing on the switcher.", es: "Una fuente NDI que muestra lo que lleva la entrada \(input) del switcher. Es solo para mirar acá; no cambia nada en el switcher."))
                         .font(.sans(12)).foregroundStyle(T.inkMuted).fixedSize(horizontal: false, vertical: true)
-                    NDIPicker(selection: store.ndi(input), none: "No picture, just the name") { store.setPicture(input, $0) }
+                    NDIPicker(selection: store.ndi(input), none: tr("No picture, just the name", es: "Sin imagen, solo el nombre")) { store.setPicture(input, $0) }
                     HStack { Spacer(); Button("Done") { editing = false }.buttonStyle(CueButton(kind: .primary)) }
                 }
                 .padding(T.s4).frame(width: 340).foregroundStyle(T.ink)

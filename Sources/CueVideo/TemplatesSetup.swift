@@ -243,7 +243,7 @@ struct TemplateCard: View {
 
     /// A PNG with transparent holes: each hole becomes a window, and the picture goes on top.
     private func importFrame() {
-        guard let url = pickPicture("Choose a PNG frame with transparent windows") else { return }
+        guard let url = pickPicture(tr("Choose a PNG frame with transparent windows", es: "Elegí un marco PNG con ventanas transparentes")) else { return }
         message = nil
         guard let found = TemplateWindows.detect(fileAt: url) else { message = tr("That picture couldn't be read.", es: "No se pudo leer esa imagen."); return }
         guard !found.isEmpty else {
@@ -264,7 +264,7 @@ struct TemplateCard: View {
     }
 
     private func chooseBackground() {
-        guard let url = pickPicture("Choose a picture to put behind the windows") else { return }
+        guard let url = pickPicture(tr("Choose a picture to put behind the windows", es: "Elegí una imagen para poner detrás de las ventanas")) else { return }
         message = nil
         guard let name = try? TemplateFiles.importPicture(url) else { message = tr("The picture couldn't be copied.", es: "No se pudo copiar la imagen."); return }
         edit { $0.background = name }
@@ -372,7 +372,7 @@ private struct CellRow: View {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.movie]
         panel.canChooseDirectories = false
-        panel.message = "Choose a recorded clip to play in a loop in this window"
+        panel.message = tr("Choose a recorded clip to play in a loop in this window", es: "Elegí un clip grabado para reproducir en bucle en esta ventana")
         if panel.runModal() == .OK, let url = panel.url { edit { $0.videoFile = url.path } }
     }
 }

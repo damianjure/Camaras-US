@@ -207,7 +207,7 @@ struct SourceRow: View {
         // Centered, so the camera control below sits right under the tiles.
         VStack(alignment: .center, spacing: T.s2) {
             if sources.isEmpty {
-                Text("No sources set up yet. Add them in Setup (⌘,).").font(.sans(13)).foregroundStyle(T.inkMuted)
+                Text(tr("No sources set up yet. Add them in Setup (⌘,).", es: "Todavía no hay fuentes. Agregalas en Setup (⌘,).")).font(.sans(13)).foregroundStyle(T.inkMuted)
                     .frame(height: 96)
             } else {
                 HStack(spacing: T.s2) {
@@ -295,9 +295,9 @@ struct FramePanel: View {
                     SmallButton("Focus") { ptz.focusOnce() }.frame(width: 140)
                     if let t = target { TrackButton(camera: t).frame(width: 140) }
                     if let t = target, !ptz.online.contains(t.id) {
-                        Text("Not answering").font(.sans(11, .semibold)).foregroundStyle(T.warning)
+                        Text(tr("Not answering", es: "No responde")).font(.sans(11, .semibold)).foregroundStyle(T.warning)
                     } else if let t = target, !ptz.hasControl(t) {
-                        Text("Waiting for control. Another controller has \(t.name), maybe its web page. Close it and this takes over.")
+                        Text(tr("Waiting for control. Another controller has \(t.name), maybe its web page. Close it and this takes over.", es: "Esperando el control. Otro controlador tiene \(t.name), quizás su página web. Cerralo y Cámaras US toma el control."))
                             .font(.sans(11, .semibold)).foregroundStyle(T.warning).frame(width: 140, alignment: .leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -308,7 +308,7 @@ struct FramePanel: View {
             CameraSpeedDial()
             .overlay {
                 if target == nil {
-                    Text("Put a camera on Next to frame it")
+                    Text(tr("Put a camera on Next to frame it", es: "Poné una cámara en Next para encuadrarla"))
                         .font(.sans(13, .semibold)).foregroundStyle(T.ink)
                         .padding(.horizontal, T.s3).padding(.vertical, T.s2)
                         .background(RoundedRectangle(cornerRadius: T.rMD).fill(T.surfaceRaised))
@@ -357,7 +357,7 @@ struct NextCameraHeader: View {
         let cam = ptz.cameras.first { $0.atemInput == next && !$0.host.isEmpty }
         HStack(spacing: T.s2) {
             Image(systemName: cam == nil ? "video.slash" : "video.fill").font(.system(size: 13, weight: .semibold))
-            Text(cam?.name ?? "No camera on Next").font(.sans(16, .bold))
+            Text(cam?.name ?? tr("No camera on Next", es: "No hay cámara en Next")).font(.sans(16, .bold))
             if cam != nil {
                 Text("ON NEXT").font(.sans(10, .bold)).tracking(1).foregroundStyle(T.onAction)
                     .padding(.horizontal, 6).frame(height: 18)
@@ -394,7 +394,7 @@ struct ExposurePanel: View {
                     ExposureShots(camera: t)
                 }
             } else {
-                Text(target == nil ? "Put a camera on Next" : "Not available for this camera")
+                Text(target == nil ? tr("Put a camera on Next", es: "Poné una cámara en Next") : tr("Not available for this camera", es: "No disponible para esta cámara"))
                     .font(.sans(12)).foregroundStyle(T.inkSubtle).frame(width: 200, alignment: .leading)
             }
         }
@@ -445,7 +445,7 @@ struct ExposureShots: View {
                         }
                     }
                     if shots.isEmpty && presets.isEmpty {
-                        Text("No exposure shots yet.").font(.sans(11)).foregroundStyle(T.inkSubtle)
+                        Text(tr("No exposure shots yet.", es: "Todavía no hay tomas de exposición.")).font(.sans(11)).foregroundStyle(T.inkSubtle)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -453,8 +453,8 @@ struct ExposureShots: View {
         }
         .frame(width: 140)
         .onChange(of: camera.id) { _, _ in lastUsed = nil }
-        .alert("Rename exposure shot", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
-            TextField("Bright stage", text: $newName)
+        .alert(tr("Rename exposure shot", es: "Renombrar toma de exposición"), isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField(tr("Bright stage", es: "Escenario iluminado"), text: $newName)
             Button("Save") {
                 let name = newName.trimmingCharacters(in: .whitespaces)
                 if let r = renaming, !name.isEmpty, let i = ptz.cameras.firstIndex(where: { $0.id == camera.id }),
@@ -463,7 +463,7 @@ struct ExposureShots: View {
             }
             Button("Cancel", role: .cancel) { renaming = nil }
         }
-        .confirmationDialog("Delete \(deleting?.name ?? "this shot")?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+        .confirmationDialog(tr("Delete \(deleting?.name ?? "this shot")?", es: "¿Borrar \(deleting?.name ?? "esta toma")?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
             Button("Delete", role: .destructive) {
                 if let d = deleting, let i = ptz.cameras.firstIndex(where: { $0.id == camera.id }) {
                     ptz.cameras[i].shots.removeAll { $0.id == d.id }
@@ -493,9 +493,9 @@ struct ExposureShots: View {
 
     var savePopover: some View {
         VStack(alignment: .leading, spacing: T.s3) {
-            Text("Save \(camera.name)'s exposure").font(.sans(14, .bold))
+            Text(tr("Save \(camera.name)'s exposure", es: "Guardar la exposición de \(camera.name)")).font(.sans(14, .bold))
             Text(tr("Gain, shutter, iris and white balance, as the camera has them now.", es: "Ganancia, obturador, iris y balance de blancos, como los tiene la cámara ahora.")).font(.sans(12)).foregroundStyle(T.inkMuted)
-            TextField("Bright stage", text: $newName).textFieldStyle(.roundedBorder).onSubmit(save)
+            TextField(tr("Bright stage", es: "Escenario iluminado"), text: $newName).textFieldStyle(.roundedBorder).onSubmit(save)
             HStack {
                 Spacer()
                 Button("Cancel") { saving = false }.keyboardShortcut(.cancelAction)
@@ -744,7 +744,7 @@ struct TrackButton: View {
                     .foregroundStyle(s.phase == .following ? T.accent : T.warning)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                Text("Or click a person on Next").font(.sans(11)).foregroundStyle(T.inkSubtle)
+                Text(tr("Or click a person on Next", es: "O hacé clic en una persona en Next")).font(.sans(11)).foregroundStyle(T.inkSubtle)
                 // People labelled in the stage scan can be followed by name, wherever they are in the shot.
                 if !cast.names.isEmpty {
                     Menu {
@@ -855,10 +855,10 @@ struct TrackingBadge: View {
 
     static func words(_ p: AutoTracker.Phase?) -> String? {
         switch p {
-        case .starting: return "Looking for someone"
-        case .following: return "Following"
-        case .searching: return "Lost sight, holding"
-        case .lost: return "Lost them, looking"
+        case .starting: return tr("Looking for someone", es: "Buscando a alguien")
+        case .following: return tr("Following", es: "Siguiendo")
+        case .searching: return tr("Lost sight, holding", es: "La perdió de vista, se queda quieta")
+        case .lost: return tr("Lost them, looking", es: "La perdió, buscando")
         case nil: return nil
         }
     }

@@ -152,7 +152,7 @@ final class TemplateRuntime: @unchecked Sendable {
         for cell in template.cells {
             guard let input = inputs[cell.id] else { st.cellsLive.append(false); continue }
             st.cellsLive.append(input.feed.live)
-            if let p = input.feed.problem { st.problems.append(p) }
+            if let p = input.feed.problem { st.problems.append(input.feed.displayProblem ?? p) }
         }
         return st
     }

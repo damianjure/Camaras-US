@@ -128,7 +128,7 @@ struct VirtualCameraLive: Equatable {
     }
 
     init(_ s: VirtualCameraRuntime.Status) {
-        self.init(captureLive: s.captureLive, input: s.input, problem: s.problem, outputLive: s.outputLive, runtimeMissing: s.runtimeMissing)
+        self.init(captureLive: s.captureLive, input: s.input, problem: s.displayProblem ?? s.problem, outputLive: s.outputLive, runtimeMissing: s.runtimeMissing)
     }
 }
 
@@ -160,6 +160,12 @@ enum CaptureSignal: Equatable {
             return tr("No signal", es: "Sin señal")
         case .receiving(let input): return tr("Receiving \(input)", es: "Recibiendo \(input)")
         }
+    }
+
+    /// `text` without the reason for no signal: for rows shown under the red notice, which already says it.
+    var brief: String {
+        if case .noSignal = self { return tr("No signal", es: "Sin señal") }
+        return text
     }
 }
 
@@ -338,7 +344,7 @@ struct VirtualCameraSetupRow: View {
                     if let h = summary.headline { Badge(text: h, tone: .warning) }
                 }
                 HStack(spacing: T.s4) {
-                    status("Capture", summary.capture.text, summary.capture.tone)
+                    status("Capture", summary.capture.brief, summary.capture.tone)
                     status("NDI output", summary.output.text, summary.output.tone)
                 }
             }

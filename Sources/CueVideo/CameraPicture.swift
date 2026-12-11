@@ -104,7 +104,7 @@ private struct NDICameraVideo: View {
 
     var body: some View {
         TrackedPicture(camera: camera, image: feed.image, live: feed.live,
-                       waiting: "Waiting for \(NDIMonitor.shortName(source))", onPick: onPick)
+                       waiting: tr("Waiting for \(NDIMonitor.shortName(source))", es: "Esperando \(NDIMonitor.shortName(source))"), onPick: onPick)
             .onAppear { NDIFeedHub.shared.retain(source) }
             .onDisappear { NDIFeedHub.shared.release(source) }
     }
@@ -139,7 +139,7 @@ private struct TrackedPicture: View {
                 if !live {
                     VStack(spacing: T.s1) {
                         ProgressView().controlSize(.small)
-                        Text(image == nil ? waiting : "Picture stopped").font(.sans(11)).foregroundStyle(T.inkMuted)
+                        Text(image == nil ? waiting : tr("Picture stopped", es: "La imagen se detuvo")).font(.sans(11)).foregroundStyle(T.inkMuted)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .padding(T.s2)

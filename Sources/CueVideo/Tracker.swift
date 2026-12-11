@@ -209,15 +209,15 @@ final class AutoTracker: ObservableObject {
     func start(_ camera: PTZCamera, at point: CGPoint? = nil, size: ShotSize? = nil, person: String? = nil, done: ((String?) -> Void)? = nil) {
         stop(camera.id)
         guard let picture = CameraPicture.of(camera) else {
-            done?("Auto tracking needs the camera's picture: a Canon camera, or an NDI picture set for its switcher input in Setup.")
+            done?(tr("Auto tracking needs the camera's picture: a Canon camera, or an NDI picture set for its switcher input in Setup.", es: "El seguimiento automático necesita la imagen de la cámara: una cámara Canon, o una imagen NDI asignada a su entrada del switcher en Setup."))
             return
         }
         var s = Session(camera: camera.id)
         if let person {
             guard let cast = StageCast.shared.look(person) else {
                 let names = StageCast.shared.names
-                done?(names.isEmpty ? "No one has been labelled yet. Run a stage scan first."
-                                    : "No one called \(person) in the last stage scan. It has: \(names.joined(separator: ", ")).")
+                done?(names.isEmpty ? tr("No one has been labelled yet. Run a stage scan first.", es: "Todavía nadie tiene nombre. Primero hacé un Stage scan.")
+                                    : tr("No one called \(person) in the last stage scan. It has: \(names.joined(separator: ", ")).", es: "Nadie se llama \(person) en el último Stage scan. Tiene: \(names.joined(separator: ", "))."))
                 return
             }
             s.person = cast.name
@@ -261,7 +261,7 @@ final class AutoTracker: ObservableObject {
         pictures.removeValue(forKey: id)?.release()
         if s.sentPan != 0 || s.sentTilt != 0 { ptz.trackDrive(pan: 0, tilt: 0, camera: id) }
         if s.sentZoom != 0 { ptz.trackZoom(0, camera: id) }
-        finish(id, "Tracking was stopped.")
+        finish(id, tr("Tracking was stopped.", es: "Se detuvo el seguimiento."))
         if sessions.isEmpty { timer?.invalidate(); timer = nil }
     }
 
@@ -467,7 +467,7 @@ final class AutoTracker: ObservableObject {
     }
 
     private func notFound(_ s: Session) -> String {
-        s.person.map { "Can't see \($0) in the picture." } ?? "No one is in the picture."
+        s.person.map { tr("Can't see \($0) in the picture.", es: "No se ve a \($0) en la imagen.") } ?? tr("No one is in the picture.", es: "No hay nadie en la imagen.")
     }
 
     /// Pan, tilt and zoom toward the framing for this shot size.
@@ -720,7 +720,7 @@ final class AutoTracker: ObservableObject {
             sessions[id] = s
         }
         for (id, s) in sessions where s.target == nil && now.timeIntervalSince(s.started) > 4 {
-            finish(id, s.person.map { "Can't see \($0) in the picture, or the picture isn't coming in." } ?? "No one is in the picture, or the picture isn't coming in.")
+            finish(id, s.person.map { tr("Can't see \($0) in the picture, or the picture isn't coming in.", es: "No se ve a \($0) en la imagen, o la imagen no está llegando.") } ?? tr("No one is in the picture, or the picture isn't coming in.", es: "No hay nadie en la imagen, o la imagen no está llegando."))
         }
     }
 

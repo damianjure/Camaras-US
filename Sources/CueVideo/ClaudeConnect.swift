@@ -70,15 +70,15 @@ enum ClaudeConnect {
     /// or nil when it worked.
     @discardableResult
     static func connect() -> String? {
-        if runningFromTemporaryPlace { return "Move Cámaras US to your Applications folder and open it from there first." }
+        if runningFromTemporaryPlace { return tr("Move Cámaras US to your Applications folder and open it from there first.", es: "Primero mové Cámaras US a la carpeta Aplicaciones y abrila desde ahí.") }
         let fm = FileManager.default
         let exists = fm.fileExists(atPath: configURL.path)
         var config: [String: Any] = [:]
         if exists {
-            guard let data = try? Data(contentsOf: configURL) else { return "Couldn't read Claude's settings file." }
+            guard let data = try? Data(contentsOf: configURL) else { return tr("Couldn't read Claude's settings file.", es: "No se pudo leer el archivo de configuración de Claude.") }
             if !data.isEmpty {
                 guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                    return "Claude's settings file has a problem, so it was left alone: \(configURL.path)"
+                    return tr("Claude's settings file has a problem, so it was left alone: \(configURL.path)", es: "El archivo de configuración de Claude tiene un problema, así que no se tocó: \(configURL.path)")
                 }
                 config = obj
             }
@@ -91,9 +91,9 @@ enum ClaudeConnect {
             let data = try JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
             try data.write(to: configURL, options: .atomic)
         } catch {
-            return "Couldn't save Claude's settings: \(error.localizedDescription)"
+            return tr("Couldn't save Claude's settings: \(error.localizedDescription)", es: "No se pudo guardar la configuración de Claude: \(error.localizedDescription)")
         }
-        return state() == .connected ? nil : "Saved, but Claude's settings didn't read back as expected."
+        return state() == .connected ? nil : tr("Saved, but Claude's settings didn't read back as expected.", es: "Se guardó, pero la configuración de Claude no se leyó como se esperaba.")
     }
 
     /// Takes the camaras-us entry out again, leaving the rest of the file alone.
@@ -106,7 +106,7 @@ enum ClaudeConnect {
             let data = try JSONSerialization.data(withJSONObject: config, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
             try data.write(to: configURL, options: .atomic)
             return nil
-        } catch { return "Couldn't save Claude's settings: \(error.localizedDescription)" }
+        } catch { return tr("Couldn't save Claude's settings: \(error.localizedDescription)", es: "No se pudo guardar la configuración de Claude: \(error.localizedDescription)") }
     }
 
     /// What to say to Claude after connecting.

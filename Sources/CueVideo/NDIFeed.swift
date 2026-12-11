@@ -183,7 +183,7 @@ struct NDIVideo: View {
             if !overlay, !feed.live {
                 VStack(spacing: T.s1) {
                     ProgressView().controlSize(.small)
-                    Text(feed.image == nil ? "Waiting for \(NDIMonitor.shortName(source))" : "Picture stopped")
+                    Text(feed.image == nil ? tr("Waiting for \(NDIMonitor.shortName(source))", es: "Esperando \(NDIMonitor.shortName(source))") : tr("Picture stopped", es: "La imagen se detuvo"))
                         .font(.sans(11)).foregroundStyle(T.inkMuted).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .padding(T.s2)

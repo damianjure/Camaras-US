@@ -54,7 +54,7 @@ struct SurfaceView: View {
         HStack(alignment: .top, spacing: T.s5) {
             if st.keyerCount > 0 {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Next transition takes").font(.sans(11)).foregroundStyle(T.inkSubtle)
+                    Text(tr("Next transition takes", es: "La próxima transición lleva")).font(.sans(11)).foregroundStyle(T.inkSubtle)
                     let sel = st.nextSelection[me] ?? 1
                     HStack(spacing: T.s2) {
                         PanelButton(title: "BKGD", lit: sel & 1 != 0 ? T.warning : nil, width: 62, height: 40, titleSize: 12) {
@@ -66,7 +66,7 @@ struct SurfaceView: View {
                             }
                         }
                     }
-                    Text("On air").font(.sans(11)).foregroundStyle(T.inkSubtle).padding(.top, T.s2)
+                    Text(tr("On air", es: "Al aire")).font(.sans(11)).foregroundStyle(T.inkSubtle).padding(.top, T.s2)
                     HStack(spacing: T.s2) {
                         ForEach(0..<st.keyerCount, id: \.self) { k in
                             let on = st.keyOnAir[me]?[k] ?? false
